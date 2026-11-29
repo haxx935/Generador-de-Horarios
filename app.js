@@ -55,6 +55,37 @@ const EQUIPO_POR_MATERIA_DEFECTO = {
 };
 function equipoPorDefecto(materia) { return EQUIPO_POR_MATERIA_DEFECTO[materia.toLowerCase()] || "proyector"; }
 function capitalize(t) { if (!t) return ""; return t.charAt(0).toUpperCase() + t.slice(1); }
+
+// ---------- Modal de cruces / conflictos ----------
+function abrirModalConflictos({ noCubiertas, conflictos }) {
+  const modal = document.getElementById("modal-conflictos");
+  const cont = document.getElementById("contenido-conflictos");
+
+  const itemsNoCubiertas = (noCubiertas || []).map(c =>
+    `<li><strong>${c.grupo}</strong> – ${capitalize(c.materia)}: ${c.horas_asignadas}/4 horas (falta${c.horas_faltantes === 1 ? "" : "n"} ${c.horas_faltantes}).</li>`
+  ).join("");
+
+  const itemsConflictos = (conflictos || []).map(c =>
+    `<li><strong>${c.grupo}</strong> – ${capitalize(c.materia)}: ${c.mensaje}</li>`
+  ).join("");
+
+  cont.innerHTML = `
+    ${itemsConflictos ? `<h4 style="color:#b3261e;margin-top:0">⚠ Conflictos de configuración (bloquean la generación):</h4><ul>${itemsConflictos}</ul>` : ""}
+    ${itemsNoCubiertas ? `<h4 style="color:#b3261e">📚 Materias con horas incompletas:</h4><ul>${itemsNoCubiertas}</ul>` : ""}
+    ${!itemsConflictos && !itemsNoCubiertas ? `<p>No se detectaron conflictos específicos, pero no se generaron asignaciones.</p>` : ""}
+  `;
+
+  modal.classList.add("visible");
+  modal.hidden = false;
+  modal.setAttribute("aria-hidden", "false");
+}
+
+function cerrarModalConflictos() {
+  const modal = document.getElementById("modal-conflictos");
+  modal.classList.remove("visible");
+  modal.hidden = true;
+  modal.setAttribute("aria-hidden", "true");
+}
 function formatoDia(d) {
   const m = { lunes: "Lunes", martes: "Martes", miercoles: "Miércoles", jueves: "Jueves", viernes: "Viernes" };
   return m[d] || capitalize(d);
@@ -218,6 +249,12 @@ function setupForms() {
     if (e.target.id === "modal-edicion-grupo") cerrarEdicionGrupo();
   };
 
+  document.getElementById("btn-cerrar-conflictos").onclick = cerrarModalConflictos;
+  document.getElementById("btn-cerrar-conflictos-footer").onclick = cerrarModalConflictos;
+  document.getElementById("modal-conflictos").onclick = (e) => {
+    if (e.target.id === "modal-conflictos") cerrarModalConflictos();
+  };
+
   document.getElementById("btn-exportar-csv").onclick = exportarCSV;
 }
 
@@ -241,8 +278,23 @@ async function generarHorario() {
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     const data = await r.json();
     horarioGenerado = data.asignaciones || [];
+    const noCubiertas = data.no_cubiertas || [];
+    const conflictos = data.conflictos || [];
     console.log("Horario:", horarioGenerado);
-    if (horarioGenerado.length === 0) throw new Error("No se generaron asignaciones.");
+    console.log("No cubiertas:", noCubiertas);
+    console.log("Conflictos:", conflictos);
+
+    // Mostrar ventana emergente con cruces/conflictos si hay problemas
+    if (conflictos.length > 0 || noCubiertas.length > 0) {
+      abrirModalConflictos({ noCubiertas, conflictos });
+    }
+
+    if (horarioGenerado.length === 0) {
+      const msg = conflictos.length > 0
+        ? `No se generaron asignaciones. Hay ${conflictos.length} conflicto(s) de configuración. Revise la ventana emergente.`
+        : `No se generaron asignaciones. Revisar ventana emergente de cruces.`;
+      throw new Error(msg);
+    }
     document.getElementById("resumen").textContent = `Se generaron ${horarioGenerado.length} clases.`;
     document.getElementById("panel-resultado").hidden = false;
     estado.textContent = "Horario generado."; estado.className = "estado exito";

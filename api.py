@@ -223,11 +223,62 @@ def generar_horario():
                     "horas_faltantes": HORAS_ESPERADAS_POR_PAR - asignadas,
                 })
 
+        # --- Detección de cruces / conflictos de configuración ---
+        conflictos = []
+        profesores_por_materia = defaultdict(set)
+        for p in datos_prolog.get("profesores", []):
+            profesores_por_materia[p["materia"]].add(p["nombre"])
+
+        salones_por_equipo = defaultdict(list)
+        for s in datos_prolog.get("salones", []):
+            salones_por_equipo[s["equipo"]].append(s["nombre"])
+
+        equipo_por_materia = {}
+        for r in datos_prolog.get("requerimientos", []):
+            equipo_por_materia[r["materia"]] = r["equipo"]
+
+        profesores_con_disp = set()
+        for d in datos_prolog.get("disponibilidades", []):
+            profesores_con_disp.add(d["profesor"])
+
+        for g in datos_prolog.get("grupos", []):
+            grupo_nombre = g["nombre"]
+            materia = g["materia"]
+            profs = profesores_por_materia.get(materia, set())
+
+            if not profs:
+                conflictos.append({
+                    "tipo": "sin_profesor",
+                    "grupo": grupo_nombre,
+                    "materia": materia,
+                    "mensaje": f"No hay profesor que imparta '{materia}' para el grupo '{grupo_nombre}'.",
+                })
+                continue
+
+            if not any(p in profesores_con_disp for p in profs):
+                conflictos.append({
+                    "tipo": "sin_disponibilidad",
+                    "grupo": grupo_nombre,
+                    "materia": materia,
+                    "mensaje": f"Los profesores de '{materia}' no tienen disponibilidad horaria para el grupo '{grupo_nombre}'.",
+                })
+
+            equipo = equipo_por_materia.get(materia)
+            if equipo and not salones_por_equipo.get(equipo):
+                conflictos.append({
+                    "tipo": "sin_salon",
+                    "grupo": grupo_nombre,
+                    "materia": materia,
+                    "mensaje": f"No hay salón con equipo '{equipo}' para '{materia}' en el grupo '{grupo_nombre}'.",
+                })
+
     return jsonify({
         "asignaciones": asignaciones,
         "total": len(asignaciones),
         "no_cubiertas": no_cubiertas,
         "total_no_cubiertas": len(no_cubiertas),
+        "conflictos": conflictos,
+        "total_conflictos": len(conflictos),
     })
 
 
