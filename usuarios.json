@@ -12,15 +12,159 @@
     },
     {
       "id": "maestro-001",
-      "usuario": "maestro",
+      "usuario": "m_matematicas",
       "nombre": "Prof. Matemáticas",
       "rol": "maestro",
       "activo": true,
-      "materias": [
-        "Matemáticas"
-      ],
+      "materias": [],
       "salt": "5a2a3ac6643e53cfd5332f403aa0ed79",
       "contrasena_hash": "be8288a770b568aba321c64e24059741c5e1c72b4f63c10a1f37dc9649de0887"
+    },
+    {
+      "id": "maestro-002",
+      "usuario": "m_calculo2",
+      "nombre": "Prof. Cálculo II",
+      "rol": "maestro",
+      "activo": true,
+      "materias": [],
+      "salt": "b2e3f4a5c6d7e8f9a0b1c2d3e4f5a6b7",
+      "contrasena_hash": "e7842907041c3c18280915247886967b00013d98b6dbd9360202861cdd11c34a"
+    },
+    {
+      "id": "maestro-003",
+      "usuario": "m_programacion1",
+      "nombre": "Prof. Programación I",
+      "rol": "maestro",
+      "activo": true,
+      "materias": [],
+      "salt": "c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8",
+      "contrasena_hash": "be8288a770b568aba321c64e24059741c5e1c72b4f63c10a1f37dc9649de0887"
+    },
+    {
+      "id": "maestro-004",
+      "usuario": "m_programacion2",
+      "nombre": "Prof. Programación II",
+      "rol": "maestro",
+      "activo": true,
+      "materias": [
+        "SISTEMAS OPERATIVOS"
+      ],
+      "salt": "d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9",
+      "contrasena_hash": "e7842907041c3c18280915247886967b00013d98b6dbd9360202861cdd11c34a"
+    },
+    {
+      "id": "maestro-005",
+      "usuario": "m_basedatos",
+      "nombre": "Prof. Bases de Datos",
+      "rol": "maestro",
+      "activo": true,
+      "materias": [
+        "TALLER DE BASE DE DATOS"
+      ],
+      "salt": "e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0",
+      "contrasena_hash": "be8288a770b568aba321c64e24059741c5e1c72b4f63c10a1f37dc9649de0887"
+    },
+    {
+      "id": "maestro-006",
+      "usuario": "m_redes",
+      "nombre": "Prof. Redes",
+      "rol": "maestro",
+      "activo": true,
+      "materias": [
+        "FUND. DE TELECOM."
+      ],
+      "salt": "f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1",
+      "contrasena_hash": "e7842907041c3c18280915247886967b00013d98b6dbd9360202861cdd11c34a"
+    },
+    {
+      "id": "maestro-007",
+      "usuario": "m_etica",
+      "nombre": "Prof. Humanidades",
+      "rol": "maestro",
+      "activo": true,
+      "materias": [],
+      "salt": "a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2",
+      "contrasena_hash": "be8288a770b568aba321c64e24059741c5e1c72b4f63c10a1f37dc9649de0887"
+    },
+    {
+      "id": "maestro-008",
+      "usuario": "m_ia",
+      "nombre": "Prof. IA",
+      "rol": "maestro",
+      "activo": true,
+      "materias": [
+        "LENGUAJES Y AUTOMATAS I",
+        "GRAFICACION",
+        "PROG. LOGICA Y FUNCIONAL"
+      ],
+      "salt": "b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3",
+      "contrasena_hash": "e7842907041c3c18280915247886967b00013d98b6dbd9360202861cdd11c34a"
+    },
+    {
+      "id": "maestro-009",
+      "usuario": "m_investigacion",
+      "nombre": "Prof. Investigación",
+      "rol": "maestro",
+      "activo": true,
+      "materias": [],
+      "salt": "c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4",
+      "contrasena_hash": "be8288a770b568aba321c64e24059741c5e1c72b4f63c10a1f37dc9649de0887"
+    },
+    {
+      "id": "maestro-010",
+      "usuario": "m_software",
+      "nombre": "Prof. Software",
+      "rol": "maestro",
+      "activo": true,
+      "materias": [
+        "FUND. DE ING. DE SOFTWARE"
+      ],
+      "salt": "d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5",
+      "contrasena_hash": "e7842907041c3c18280915247886967b00013d98b6dbd9360202861cdd11c34a"
+    },
+    {
+      "id": "maestro-011",
+      "usuario": "m_apoyo",
+      "nombre": "Prof. Apoyo",
+      "rol": "maestro",
+      "activo": true,
+      "materias": [],
+      "salt": "e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6",
+      "contrasena_hash": "be8288a770b568aba321c64e24059741c5e1c72b4f63c10a1f37dc9649de0887"
+    },
+    {
+      "id": "maestro-012",
+      "usuario": "m_matematicas2",
+      "nombre": "Prof. Matemáticas II",
+      "rol": "maestro",
+      "activo": true,
+      "materias": [],
+      "salt": "f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7",
+      "contrasena_hash": "e7842907041c3c18280915247886967b00013d98b6dbd9360202861cdd11c34a"
+    },
+    {
+      "id": "maestro-013",
+      "usuario": "m_sistemas2",
+      "nombre": "Prof. Sistemas II",
+      "rol": "maestro",
+      "activo": true,
+      "materias": [
+        "SISTEMAS OPERATIVOS"
+      ],
+      "salt": "a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8",
+      "contrasena_hash": "be8288a770b568aba321c64e24059741c5e1c72b4f63c10a1f37dc9649de0887"
+    },
+    {
+      "id": "maestro-014",
+      "usuario": "m_redes2",
+      "nombre": "Prof. Redes II",
+      "rol": "maestro",
+      "activo": true,
+      "materias": [
+        "FUND. DE TELECOM."
+      ],
+      "salt": "b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9",
+      "contrasena_hash": "e7842907041c3c18280915247886967b00013d98b6dbd9360202861cdd11c34a"
     },
     {
       "id": "alumno-001",
@@ -28,8 +172,8 @@
       "nombre": "Carlos López",
       "rol": "alumno",
       "activo": true,
-      "semestre": 3,
-      "grupo": "Grupo A",
+      "semestre": 5,
+      "grupo": "IS-5A",
       "materias_aprobadas": [
         "Matemáticas",
         "Física",

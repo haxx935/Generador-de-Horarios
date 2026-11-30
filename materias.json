@@ -1,0 +1,60 @@
+{
+  "materias": [
+    {
+      "clave": "A50",
+      "nombre": "GRAFICACION",
+      "codigo": "SCC-1010",
+      "semestre": 5,
+      "equipo_requerido": "computadoras",
+      "prerrequisito": null
+    },
+    {
+      "clave": "A26",
+      "nombre": "FUND. DE TELECOM.",
+      "codigo": "AEC-1034",
+      "semestre": 5,
+      "equipo_requerido": "computadoras",
+      "prerrequisito": null
+    },
+    {
+      "clave": "A17",
+      "nombre": "SISTEMAS OPERATIVOS",
+      "codigo": "AEC-1061",
+      "semestre": 5,
+      "equipo_requerido": "computadoras",
+      "prerrequisito": null
+    },
+    {
+      "clave": "A27",
+      "nombre": "TALLER DE BASE DE DATOS",
+      "codigo": "SCA-1025",
+      "semestre": 5,
+      "equipo_requerido": "computadoras",
+      "prerrequisito": null
+    },
+    {
+      "clave": "A29",
+      "nombre": "FUND. DE ING. DE SOFTWARE",
+      "codigo": "SCC-1007",
+      "semestre": 5,
+      "equipo_requerido": "computadoras",
+      "prerrequisito": null
+    },
+    {
+      "clave": "A31",
+      "nombre": "LENGUAJES Y AUTOMATAS I",
+      "codigo": "SCD-1015",
+      "semestre": 5,
+      "equipo_requerido": "computadoras",
+      "prerrequisito": null
+    },
+    {
+      "clave": "A45",
+      "nombre": "PROG. LOGICA Y FUNCIONAL",
+      "codigo": "SCC-1019",
+      "semestre": 5,
+      "equipo_requerido": "computadoras",
+      "prerrequisito": null
+    }
+  ]
+}

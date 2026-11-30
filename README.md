@@ -23,6 +23,9 @@ python api.py
 
 El backend expone:
 - `POST /generar-horario` con la configuración (maestros, grupos, aulas) **sólo para el rol `jefe`**.
+- `GET /api/jefe/datos-iniciales?ciclo=<impar|par>` — materias del catálogo filtradas por paridad de ciclo y maestros con las materias que imparten (solo `jefe`).
+- `POST /api/jefe/generar` — recibe ciclo + grupos configurados, ejecuta el motor Prolog y devuelve la propuesta de horario oficial (solo `jefe`).
+- `POST /api/jefe/publicar` — guarda la propuesta en `horarios_generados.json` para portales de Maestro y Alumno (solo `jefe`).
 - `GET /health`
 - `POST /api/login` — `{ "usuario": "...", "contrasena": "..." }`.
 - `POST /api/login-demo` — `{ "rol": "jefe" | "maestro" | "alumno" }` (acceso rápido de un clic).
@@ -164,7 +167,9 @@ pues `"null"` aceptaría peticiones de cualquier página con origen opaco.
 
 | Archivo | Propósito |
 |---------|-----------|
-| `api.py` | Backend Flask: `/generar-horario`, `/health`, API de sesión y rutas por rol |
+| `api.py` | Backend Flask: `/generar-horario`, `/health`, API de sesión, rutas por rol y endpoints del Jefe de Área (`/api/jefe/*`) |
+| `materias.json` | Catálogo de materias (clave, nombre, semestre, equipo requerido, prerrequisito, semestres 1° a 8°) |
+| `horarios_generados.json` | Horario oficial publicado (`ciclo_activo` y lista de asignaciones) |
 | `auth_store.py` | Persistencia/validación de `usuarios.json` y hash PBKDF2 de contraseñas |
 | `auth_service.py` | Login, logout y sesiones evaluando reglas Prolog de autorización |
 | `usuarios.json` | Usuarios y perfiles por rol (se crea automáticamente) |

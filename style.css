@@ -780,3 +780,505 @@ footer {
 [hidden] {
   display: none !important;
 }
+
+/* ================= ASIGNACIÓN JEFE: INTERFAZ MEJORADA ================= */
+.asignacion-header {
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.asignacion-header h2 {
+  margin: 0 0 0.5rem 0;
+  font-size: 1.35rem;
+  color: var(--color-text);
+}
+
+.grupo-selector {
+  max-width: 420px;
+  margin-bottom: 1.5rem;
+}
+
+.grupo-selector .field-label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.grupo-selector select {
+  width: 100%;
+  padding: 0.65rem 1rem;
+  font-size: 0.95rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-family: inherit;
+}
+
+.grupo-selector select:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.chip-semestre {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 999px;
+  padding: 0.15rem 0.5rem;
+  margin-left: 0.5rem;
+  vertical-align: middle;
+}
+
+.materias-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.materias-header h3 {
+  margin: 0;
+  font-size: 1.15rem;
+  color: var(--color-text);
+}
+
+.progreso-grupo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 200px;
+}
+
+.progreso-grupo .texto-suave {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+.barra-progreso {
+  flex: 1;
+  height: 8px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.barra-progreso-lleno {
+  height: 100%;
+  background: var(--color-primary);
+  border-radius: 999px;
+  width: 0%;
+  transition: width 0.3s ease;
+}
+
+.materias-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.materia-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  transition: all 0.2s ease;
+}
+
+.materia-card:hover {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow);
+}
+
+.materia-card.materia-asignada {
+  border-left: 4px solid var(--color-success);
+  background: #f0fdf4;
+}
+
+.materia-card.materia-pendiente {
+  border-left: 4px solid var(--color-warning);
+  background: #fffbeb;
+}
+
+.materia-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.materia-codigo {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-primary-dark);
+}
+
+.materia-nombre {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.materia-maestro {
+  flex: 1;
+  max-width: 260px;
+}
+
+.materia-maestro select {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-family: inherit;
+}
+
+.materia-maestro select:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.materia-estado {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.materia-estado.estado-asignado {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+}
+
+.materia-estado.estado-pendiente {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fde68a;
+}
+
+/* ================= ACCIONES JEFE ================= */
+.acciones-jefe {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.acciones-jefe-group {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.btn-accion-principal {
+  min-width: 220px;
+  padding: 0.85rem 1.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.btn-accion-secundaria {
+  min-width: 180px;
+  padding: 0.85rem 1.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* ================= TABLA RESPONSIVA (JEFE) ================= */
+.table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(500px, 80vh);
+  container-type: inline-size;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  margin-top: 0.5rem;
+}
+.table-wrapper table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+}
+.table-wrapper caption {
+  caption-side: top;
+  text-align: left;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  margin-bottom: 0.4rem;
+  font-size: 0.875rem;
+}
+.table-wrapper thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  background: var(--color-surface);
+}
+.table-wrapper tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 2;
+  background: var(--color-surface);
+}
+
+@container (width < 600px) {
+  .table-wrapper table,
+  .table-wrapper thead,
+  .table-wrapper tbody,
+  .table-wrapper tr,
+  .table-wrapper th,
+  .table-wrapper td {
+    display: block;
+  }
+  .table-wrapper thead {
+    display: none;
+  }
+  .table-wrapper tr {
+    margin-block-end: 1.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .table-wrapper tbody th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    background: #f1f5f9;
+  }
+  .table-wrapper td::before {
+    display: inline-block;
+    width: 5.5rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+  }
+  .table-wrapper td:nth-child(2)::before { content: var(--label-2) ": "; }
+  .table-wrapper td:nth-child(3)::before { content: var(--label-3) ": "; }
+  .table-wrapper td:nth-child(4)::before { content: var(--label-4) ": "; }
+  .table-wrapper td:nth-child(5)::before { content: var(--label-5) ": "; }
+  .table-wrapper td:nth-child(6)::before { content: var(--label-6) ": "; }
+}
+
+/* ================= CICLO ESCOLAR ================= */
+.ciclo-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.ciclo-toggle {
+  display: inline-flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 0.25rem;
+  background: #fafbfc;
+}
+.ciclo-btn {
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border-radius: 6px;
+}
+.ciclo-btn.btn-primary {
+  background: var(--color-primary);
+  color: #ffffff;
+  border: none;
+}
+.ciclo-btn.btn-primary:hover {
+  background: var(--color-primary-dark);
+}
+.ciclo-btn.btn-secondary {
+  background: #ffffff;
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+}
+.ciclo-btn.btn-secondary:hover {
+  background: #f1f5f9;
+}
+
+/* ================= FORMULARIO JEFE ================= */
+.form-grid.jefe {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  align-items: end;
+}
+.field-error {
+  display: none;
+  color: var(--color-danger);
+  font-size: 0.75rem;
+  margin-top: 0.25rem;
+  min-height: 1rem;
+}
+#form-abrir-grupo input:user-invalid {
+  border-color: var(--color-danger);
+  background-color: #fce8e6;
+}
+#form-abrir-grupo input:user-invalid + .field-error,
+#form-abrir-grupo select:user-invalid + .field-error {
+  display: block;
+}
+
+/* ================= DIALOG NATIVO (PUBLICAR) ================= */
+dialog {
+  border: none;
+  border-radius: var(--radius);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+  padding: 0;
+  max-width: 520px;
+  width: 90vw;
+}
+dialog::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+dialog .modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--color-border);
+}
+dialog .modal-header h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  color: var(--color-text);
+}
+dialog .btn-close {
+  background: transparent;
+  border: none;
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--color-text-muted);
+  padding: 0 0.25rem;
+}
+dialog .btn-close:hover {
+  color: var(--color-text);
+}
+dialog code {
+  background: #f1f5f9;
+  padding: 0.1rem 0.4rem;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  color: var(--color-primary-dark);
+}
+
+/* ================= MATRIZ PROGRESIVA ================= */
+.matriz-header {
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.matriz-header h3 {
+  margin: 0;
+  font-size: 1.15rem;
+  color: var(--color-text);
+}
+
+.matriz-preview-panel .clase {
+  padding: 0.35rem 0.5rem;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  height: 100%;
+  justify-content: center;
+}
+
+.matriz-preview-panel .clase strong {
+  display: block;
+  font-size: 0.8rem;
+}
+
+.matriz-preview-panel .clase small {
+  font-weight: 400;
+  opacity: 0.9;
+  font-size: 0.65rem;
+}
+
+/* Colores por materia (hash simple para consistencia visual) */
+.matriz-preview-panel .clase.calculo { background: #3b82f6; }
+.matriz-preview-panel .clase.programacion { background: #10b981; }
+.matriz-preview-panel .clase.etica { background: #f59e0b; }
+.matriz-preview-panel .clase.matematicas { background: #8b5cf6; }
+.matriz-preview-panel .clase.administracion { background: #ec4899; }
+.matriz-preview-panel .clase.investigacion { background: #6366f1; }
+.matriz-preview-panel .clase.integral { background: #14b8a6; }
+.matriz-preview-panel .clase.objetos { background: #f97316; }
+.matriz-preview-panel .clase.contabilidad { background: #ef4444; }
+.matriz-preview-panel .clase.quimica { background: #059669; }
+.matriz-preview-panel .clase.algebra { background: #a855f7; }
+.matriz-preview-panel .clase.probabilidad { background: #06b6d4; }
+.matriz-preview-panel .clase.vectorial { background: #84cc16; }
+.matriz-preview-panel .clase.datos { background: #d946ef; }
+.matriz-preview-panel .clase.cultura { background: #64748b; }
+.matriz-preview-panel .clase.operaciones { background: #0ea5e9; }
+.matriz-preview-panel .clase.sustentable { background: #22c55e; }
+.matriz-preview-panel .clase.fisica { background: #f43f5e; }
+.matriz-preview-panel .clase.diferenciales { background: #f59e0b; }
+.matriz-preview-panel .clase.numericos { background: #6366f1; }
+.matriz-preview-panel .clase.topicos { background: #ec4899; }
+.matriz-preview-panel .clase.basedatos { background: #10b981; }
+.matriz-preview-panel .clase.simulacion { background: #0ea5e9; }
+.matriz-preview-panel .clase.electrico { background: #84cc16; }
+.matriz-preview-panel .clase.arquitectura { background: #a855f7; }
+.matriz-preview-panel .clase.graficacion { background: #06b6d4; }
+.matriz-preview-panel .clase.telecom { background: #14b8a6; }
+.matriz-preview-panel .clase.sistemas { background: #3b82f6; }
+.matriz-preview-panel .clase.basedatos_taller { background: #22c55e; }
+.matriz-preview-panel .clase.software { background: #f59e0b; }
+.matriz-preview-panel .clase.automatas { background: #6366f1; }
+.matriz-preview-panel .clase.logica { background: #d946ef; }
+.matriz-preview-panel .clase.moviles { background: #0ea5e9; }
+.matriz-preview-panel .clase.redes { background: #3b82f6; }
+.matriz-preview-panel .clase.sistemas_taller { background: #22c55e; }
+.matriz-preview-panel .clase.basedatos_admin { background: #a855f7; }
+.matriz-preview-panel .clase.ingenieria { background: #f59e0b; }
+.matriz-preview-panel .clase.interfaz { background: #ec4899; }
+.matriz-preview-panel .clase.automatas2 { background: #6366f1; }
+.matriz-preview-panel .clase.complementarias { background: #64748b; }
+.matriz-preview-panel .clase.nube { background: #14b8a6; }
+.matriz-preview-panel .clase.conmutacion { background: #3b82f6; }
+.matriz-preview-panel .clase.investigacion1 { background: #22c55e; }
+.matriz-preview-panel .clase.proyectos { background: #a855f7; }
+.matriz-preview-panel .clase.web { background: #06b6d4; }
+.matriz-preview-panel .clase.ia { background: #f59e0b; }
+.matriz-preview-panel .clase.social { background: #64748b; }
+.matriz-preview-panel .clase.gestion { background: #22c55e; }
+.matriz-preview-panel .clase.swia { background: #a855f7; }
+.matriz-preview-panel .clase.datos2 { background: #3b82f6; }
+

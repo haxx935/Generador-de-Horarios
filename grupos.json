@@ -1,0 +1,30 @@
+{
+  "grupos": [
+    {
+      "nombre": "IS-5A",
+      "semestre": 5,
+      "materias": [
+        "GRAFICACION",
+        "FUND. DE TELECOM.",
+        "SISTEMAS OPERATIVOS",
+        "TALLER DE BASE DE DATOS",
+        "FUND. DE ING. DE SOFTWARE",
+        "LENGUAJES Y AUTOMATAS I",
+        "PROG. LOGICA Y FUNCIONAL"
+      ]
+    },
+    {
+      "nombre": "IS-5B",
+      "semestre": 5,
+      "materias": [
+        "GRAFICACION",
+        "FUND. DE TELECOM.",
+        "SISTEMAS OPERATIVOS",
+        "TALLER DE BASE DE DATOS",
+        "FUND. DE ING. DE SOFTWARE",
+        "LENGUAJES Y AUTOMATAS I",
+        "PROG. LOGICA Y FUNCIONAL"
+      ]
+    }
+  ]
+}

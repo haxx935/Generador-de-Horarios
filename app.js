@@ -17,7 +17,7 @@ const BLOQUES = [
 
 let datosConfig = { maestros: [], grupos: [], aulas: [] };
 let horarioGenerado = [];
-let grupoEditandoIdx = null;
+let estadoJefe = { ciclo: "impar", materias: [], maestros: [], asignaciones: [], horario: [] };
 let fetchController = null;
 let sesionActual = null;
 let generadorIniciado = false;
@@ -241,8 +241,6 @@ async function generarHorario() {
   const estado = document.getElementById("estado");
   estado.textContent = "Consultando backend..."; estado.className = "estado cargando";
   try {
-    // llamadaApi adjunta la sesión (cookie en Flask, Bearer con file:// o
-    // Live Server) y convierte errores como 401/403 en mensajes claros.
     const data = await llamadaApi("/generar-horario", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -256,7 +254,6 @@ async function generarHorario() {
     console.log("No cubiertas:", noCubiertas);
     console.log("Conflictos:", conflictos);
 
-    // Mostrar ventana emergente con cruces/conflictos si hay problemas
     if (conflictos.length > 0 || noCubiertas.length > 0) {
       abrirModalConflictos({ noCubiertas, conflictos });
     }
@@ -412,16 +409,11 @@ function cerrarSesionLocal() {
 async function llamadaApi(ruta, opciones = {}) {
   const headers = { ...(opciones.headers || {}) };
   const token = tokenSesion();
-  // En Flask (puerto 5000) la cookie HttpOnly es la fuente de la sesión:
-  // enviar el token de sessionStorage de otra pestaña podría contradecirla.
-  // Con file:// o Live Server no hay cookie y se envía el token como Bearer.
   if (token && !esBackend()) headers["Authorization"] = `Bearer ${token}`;
   const respuesta = await fetch(`${API_BASE}${ruta}`, { ...opciones, headers, credentials: "include" });
   let datos = {};
   try { datos = await respuesta.json(); } catch (_) { datos = {}; }
   if (!respuesta.ok) {
-    // Un token vencido (por ejemplo, tras reiniciar el backend) debe llevar
-    // al login, no dejar al usuario en un portal que ya no puede usar.
     if (respuesta.status === 401 && ruta !== "/api/login" && ruta !== "/api/login-demo") {
       cerrarSesionLocal();
     }
@@ -433,8 +425,6 @@ async function llamadaApi(ruta, opciones = {}) {
 }
 
 function esBackend() {
-  // Sólo el servidor Flask (puerto 5000) conoce las rutas /jefe, /maestro, /alumno.
-  // Con file:// o Live Server (5500) se debe usar el hash como "ruta".
   const puerto = String(location.port || (location.protocol === "https:" ? "443" : "80"));
   return ["127.0.0.1", "localhost"].includes(location.hostname) && puerto === "5000";
 }
@@ -451,10 +441,8 @@ function rolDeRuta() {
 function navegarAlPortal(rol) {
   if (!RUTAS_POR_ROL[rol]) return;
   if (esBackend()) {
-    // El backend valida la cookie de sesión antes de servir /<rol>.
     location.assign(RUTAS_POR_ROL[rol]);
   } else {
-    // file:// u otro servidor estático: el backend NO sirve estas rutas.
     location.hash = `#/${rol}`;
     if (sesionActual && sesionActual.rol === rol) mostrarPortal(rol);
   }
@@ -544,7 +532,7 @@ function mostrarPortal(rol) {
   insignia.textContent = ETIQUETAS_ROL[rol] || rol;
   insignia.dataset.rol = rol;
 
-  if (rol === "jefe") iniciarGenerador();
+  if (rol === "jefe") iniciarJefe();
   if (rol === "maestro") cargarMiHorario("maestro");
   if (rol === "alumno") cargarMiHorario("alumno");
 }
@@ -561,7 +549,6 @@ async function iniciarAplicacion() {
 
   const solicitado = rolDeRuta();
   if (solicitado && solicitado !== sesionActual.rol) {
-    // Un rol no puede entrar directamente a la vista de otro.
     navegarAlPortal(sesionActual.rol);
     return;
   }
@@ -620,6 +607,7 @@ function configurarAutenticacion() {
         error.textContent = err.message;
       } finally {
         boton.disabled = false;
+        boton.textContent = "Ingresar";
       }
     });
   });
@@ -639,9 +627,385 @@ function configurarAutenticacion() {
   });
 }
 
+// ---------- Portal Jefe de Área ----------
+
+let grupoActualNombre = null;
+let grupoMatrizSeleccionado = null;
+
+function renderMaestrosOptions() {
+  const opts = ['<option value="">-- Selecciona maestro --</option>'];
+  opts.push(...estadoJefe.maestros.map(m => `<option value="${esc(m.nombre)}">${esc(m.nombre)}</option>`));
+  return opts.join("");
+}
+
+async function cargarDatosInicialesJefe(ciclo) {
+  estadoJefe.ciclo = ciclo;
+  estadoJefe.materias = [];
+  estadoJefe.maestros = [];
+  estadoJefe.asignaciones = [];
+  grupoActualNombre = null;
+  document.getElementById("select-grupo-jefe").innerHTML = '<option value="">-- Selecciona grupo --</option>';
+  document.getElementById("panel-materias-grupo").hidden = true;
+  document.getElementById("tbody-materias-grupo").innerHTML = '';
+  document.getElementById("estado-materias-grupo").textContent = "";
+  document.getElementById("error-asignaciones").textContent = "";
+  document.querySelectorAll(".ciclo-btn").forEach(b => {
+    const active = b.dataset.ciclo === ciclo;
+    b.classList.toggle("btn-primary", active);
+    b.classList.toggle("btn-secondary", !active);
+    b.setAttribute("aria-pressed", active);
+  });
+  try {
+    const datos = await llamadaApi(`/api/jefe/datos-iniciales?ciclo=${encodeURIComponent(ciclo)}`);
+    estadoJefe.materias = datos.materias || [];
+    estadoJefe.maestros = datos.maestros || [];
+    const grupos = datos.grupos || [];
+    estadoJefe.asignaciones = grupos.flatMap((g, gi) =>
+      (g.materias || []).map((m, mi) => {
+        const maestroIdx = (gi + mi) % estadoJefe.maestros.length;
+        return {
+          grupo: g.nombre,
+          semestre: g.semestre,
+          materia: m,
+          maestro: (estadoJefe.maestros[maestroIdx] || {}).nombre || ""
+        };
+      })
+    );
+    renderSelectGruposJefe(grupos);
+    const aviso = document.getElementById("ciclo-aviso");
+    aviso.textContent = `${datos.total_materias || 0} materia(s) | ${datos.total_grupos || 0} grupo(s) | ${datos.total_maestros || 0} maestro(s) para 5° semestre.`;
+    const btnEnviar = document.getElementById("btn-enviar-horarios-jefe");
+    if (btnEnviar) btnEnviar.disabled = true;
+    const estadoEnvio = document.getElementById("estado-envio-jefe");
+    if (estadoEnvio) { estadoEnvio.textContent = ""; estadoEnvio.className = "estado"; }
+    actualizarEstadoGeneracion();
+  } catch (err) {
+    document.getElementById("ciclo-aviso").textContent = "No se pudieron cargar los datos iniciales.";
+    console.error(err);
+  }
+}
+
+function renderSelectGruposJefe(grupos) {
+  const sel = document.getElementById("select-grupo-jefe");
+  sel.innerHTML = '<option value="">-- Selecciona grupo --</option>' +
+    grupos.map(g => `<option value="${esc(g.nombre)}">${esc(g.nombre)} (${g.semestre}°)</option>`).join("");
+  sel.onchange = (e) => {
+    const nombre = e.target.value;
+    if (!nombre) return;
+    seleccionarGrupoJefe(nombre);
+  };
+}
+
+function seleccionarGrupoJefe(nombreGrupo) {
+  grupoActualNombre = nombreGrupo;
+  const grupo = estadoJefe.asignaciones.find(a => a.grupo === nombreGrupo);
+  document.getElementById("nombre-grupo-actual").textContent = `${nombreGrupo} (${grupo ? grupo.semestre : ""}°)`;
+  document.getElementById("panel-materias-grupo").hidden = false;
+  renderMateriasGrupoJefe(nombreGrupo);
+}
+
+function renderMateriasGrupoJefe(nombreGrupo) {
+  const cont = document.getElementById("tbody-materias-grupo");
+  const materiasGrupo = estadoJefe.asignaciones.filter(a => a.grupo === nombreGrupo);
+  if (materiasGrupo.length === 0) {
+    cont.innerHTML = '<p class="texto-suave">Sin materias para este grupo.</p>';
+    document.getElementById("estado-materias-grupo").textContent = "";
+    return;
+  }
+  let html = "";
+  materiasGrupo.forEach(a => {
+    const asignado = !!a.maestro;
+    html += `
+      <article class="materia-card ${asignado ? 'materia-asignada' : 'materia-pendiente'}" role="listitem">
+        <div class="materia-info">
+          <span class="materia-codigo">${esc(a.materia)}</span>
+          <span class="materia-nombre">${esc(a.materia)}</span>
+        </div>
+        <div class="materia-maestro">
+          <select class="select-maestro-grupo" data-m="${esc(a.materia)}" ${!asignado ? '' : ''}>
+            ${renderMaestrosOptions()}
+          </select>
+        </div>
+        <span class="materia-estado ${asignado ? 'estado-asignado' : 'estado-pendiente'}">
+          ${asignado ? 'Asignado' : 'Pendiente'}
+        </span>
+      </article>
+    `;
+  });
+  cont.innerHTML = html;
+  cont.querySelectorAll(".select-maestro-grupo").forEach(sel => {
+    const materia = sel.dataset.m;
+    const asignacion = estadoJefe.asignaciones.find(a => a.grupo === nombreGrupo && a.materia === materia);
+    if (asignacion && asignacion.maestro) sel.value = asignacion.maestro;
+    sel.onchange = (e) => {
+      const a = estadoJefe.asignaciones.find(x => x.grupo === nombreGrupo && x.materia === materia);
+      if (a) {
+        a.maestro = e.target.value;
+        const card = sel.closest('.materia-card');
+        if (e.target.value) {
+          card.classList.remove('materia-pendiente');
+          card.classList.add('materia-asignada');
+        } else {
+          card.classList.remove('materia-asignada');
+          card.classList.add('materia-pendiente');
+        }
+        actualizarEstadoGeneracion();
+      }
+    };
+  });
+  actualizarEstadoGeneracion();
+}
+
+function actualizarEstadoGeneracion() {
+  const total = estadoJefe.asignaciones.length;
+  const completos = estadoJefe.asignaciones.filter(a => a.maestro).length;
+  const pct = total ? Math.round((completos / total) * 100) : 0;
+  document.getElementById("estado-materias-grupo").textContent =
+    `${completos} de ${total} materias asignadas`;
+  const barra = document.getElementById("barra-progreso-grupo");
+  if (barra) barra.style.width = `${pct}%`;
+  document.getElementById("btn-generar-jefe").disabled = completos === 0;
+
+  // Matriz progresiva: mostrar todas las asignaciones que ya tienen maestro
+  renderMatrizPreview();
+}
+
+function renderMatrizPreview() {
+  const panel = document.getElementById("panel-matriz-preview");
+  const tbody = document.getElementById("tbody-matriz-preview");
+  const estado = document.getElementById("estado-matriz-preview");
+
+  const clases = estadoJefe.horario || [];
+
+  if (clases.length === 0) {
+    panel.hidden = true;
+    tbody.innerHTML = "";
+    estado.textContent = "";
+    return;
+  }
+
+  panel.hidden = false;
+  estado.textContent = `${clases.length} clase(s) programada(s) en la matriz.`;
+
+  // Construir matriz: dias x bloques
+  const matriz = {};
+  DIAS.forEach(d => { matriz[d] = {}; BLOQUES.forEach(b => matriz[d][b.etiqueta] = []); });
+
+  clases.forEach(a => {
+    const dia = a.dia;
+    const bloque = a.bloque || _hora_a_bloque(a.hora_inicio);
+    if (matriz[dia] && matriz[dia][bloque] !== undefined) {
+      matriz[dia][bloque].push(a);
+    }
+  });
+
+  let html = "";
+  BLOQUES.forEach(b => {
+    html += `<tr><th scope="row">${b.etiqueta}</th>`;
+    DIAS.forEach(d => {
+      const celdas = matriz[d][b.etiqueta];
+      if (celdas && celdas.length > 0) {
+        // Si hay varias clases en el mismo slot, las apilamos
+        const celdasHtml = celdas.map(c => {
+          const claseClase = `clase clase-${slugify(c.materia)}`;
+          return `<div class="${claseClase}" title="${esc(c.grupo)} - ${esc(c.materia)} - ${esc(c.maestro)} - ${esc(c.salon)}">
+            <strong>${esc(capitalize(c.materia))}</strong>
+            <small>${esc(capitalize(c.maestro))}</small>
+            <small>${esc(c.salon)}</small>
+          </div>`;
+        }).join("");
+        html += `<td>${celdasHtml}</td>`;
+      } else {
+        html += `<td class="empty">-</td>`;
+      }
+    });
+    html += `</tr>`;
+  });
+  tbody.innerHTML = html;
+}
+
+function slugify(texto) {
+  return String(texto ?? "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .substring(0, 30);
+}
+
+async function generarHorariosJefe() {
+  const btn = document.getElementById("btn-generar-jefe");
+  btn.disabled = true; btn.textContent = "Generando...";
+  const estado = document.getElementById("estado-generacion");
+  estado.textContent = "Consultando motor Prolog..."; estado.className = "estado cargando";
+  const estadoEnvio = document.getElementById("estado-envio-jefe");
+  if (estadoEnvio) { estadoEnvio.textContent = ""; estadoEnvio.className = "estado"; }
+  const btnEnviar = document.getElementById("btn-enviar-horarios-jefe");
+  if (btnEnviar) btnEnviar.disabled = true;
+  document.getElementById("panel-resultado-jefe").hidden = true;
+  try {
+    const payload = estadoJefe.asignaciones
+      .filter(a => a.maestro)
+      .map(a => ({
+        grupo: a.grupo,
+        materia: a.materia,
+        maestro: a.maestro,
+        horas_semana: 4,
+        alumnos: 30
+      }));
+    const datos = await llamadaApi("/api/jefe/generar", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ciclo: estadoJefe.ciclo, asignaciones: payload })
+    });
+    estadoJefe.horario = datos.asignaciones || [];
+    const gruposGenerados = [...new Set(estadoJefe.horario.map(c => c.grupo))].sort();
+    grupoMatrizSeleccionado = gruposGenerados[0] || null;
+    renderizarResultadoMatricesJefe();
+    document.getElementById("resumen-jefe").textContent = `Se generaron ${estadoJefe.horario.length} clase(s).`;
+    const noCub = document.getElementById("no-cubiertas-jefe");
+    if (datos.total_no_cubiertas > 0) {
+      noCub.hidden = false;
+      noCub.textContent = datos.no_cubiertas.map(n => `${n.grupo}/${n.materia}: faltan ${n.horas_faltantes} hora(s)`).join(" | ");
+    } else { noCub.hidden = true; }
+    if (datos.mensajes && datos.mensajes.length) {
+      estado.textContent = datos.mensajes.join(" ");
+      estado.className = "estado " + (estadoJefe.horario.length ? "exito" : "error");
+    } else {
+      estado.textContent = "Horario generado."; estado.className = "estado exito";
+    }
+    document.getElementById("panel-resultado-jefe").hidden = false;
+    if (btnEnviar) btnEnviar.disabled = estadoJefe.horario.length === 0;
+    document.getElementById("panel-resultado-jefe").scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (err) {
+    estado.textContent = err.message; estado.className = "estado error";
+    console.error(err);
+  } finally {
+    btn.disabled = false; btn.textContent = "Generar Horarios Oficiales";
+  }
+}
+
+function renderizarResultadoMatricesJefe() {
+  const selector = document.getElementById("selector-matrices-jefe");
+  const reticula = document.getElementById("reticula-horario-jefe");
+  const tbody = document.getElementById("tbody-horario-jefe");
+  const clases = estadoJefe.horario || [];
+
+  if (clases.length === 0) {
+    selector.innerHTML = "";
+    reticula.innerHTML = '<p class="texto-suave">Sin asignaciones.</p>';
+    tbody.innerHTML = '<tr><td colspan="6" class="empty">No se generaron asignaciones.</td></tr>';
+    return;
+  }
+
+  const grupos = [...new Set(clases.map(c => c.grupo))].sort();
+  if (!grupoMatrizSeleccionado || (grupoMatrizSeleccionado !== "__todos__" && !grupos.includes(grupoMatrizSeleccionado))) {
+    grupoMatrizSeleccionado = grupos[0];
+  }
+
+  const opciones = [...grupos, ...(grupos.length > 1 ? ["__todos__"] : [])];
+  selector.innerHTML = opciones.map(op => {
+    const activo = op === grupoMatrizSeleccionado;
+    const etiqueta = op === "__todos__" ? "Ver todas (separadas)" : `Grupo ${esc(op)}`;
+    return `<button type="button" class="tab-btn ${activo ? "active" : ""}" role="tab" aria-selected="${activo}" data-grupo-matriz="${esc(op)}">${etiqueta}</button>`;
+  }).join("");
+
+  selector.querySelectorAll("[data-grupo-matriz]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      grupoMatrizSeleccionado = btn.dataset.grupoMatriz;
+      renderizarResultadoMatricesJefe();
+    });
+  });
+
+  const gruposVisibles = grupoMatrizSeleccionado === "__todos__" ? grupos : [grupoMatrizSeleccionado];
+  reticula.innerHTML = gruposVisibles.map(g => {
+    const clasesGrupo = clases.filter(c => c.grupo === g);
+    return `<div class="matriz-grupo-bloque" style="margin-bottom:1.25rem;">` +
+      `<h3 style="margin-bottom:0.5rem;">Horario de ${esc(g)}</h3>` +
+      construirReticulaGrupoJefe(clasesGrupo) +
+      `</div>`;
+  }).join("");
+
+  const clasesTabla = grupoMatrizSeleccionado === "__todos__"
+    ? clases
+    : clases.filter(c => c.grupo === grupoMatrizSeleccionado);
+  tbody.innerHTML = construirFilasHorarioJefe(clasesTabla);
+  aplicarEtiquetasTabla("tabla-horario-jefe", ["Grupo","Materia","Maestro","Salón","Día","Hora"]);
+}
+
+async function enviarHorariosJefe() {
+  if (estadoJefe.horario.length === 0) return;
+  const btn = document.getElementById("btn-enviar-horarios-jefe");
+  const estadoEnvio = document.getElementById("estado-envio-jefe");
+  const estado = document.getElementById("estado-generacion");
+  btn.disabled = true;
+  btn.textContent = "Enviando...";
+  estadoEnvio.textContent = "Enviando horarios a maestros y alumnos...";
+  estadoEnvio.className = "estado cargando";
+  try {
+    const datos = await llamadaApi("/api/jefe/publicar", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ciclo: estadoJefe.ciclo, asignaciones: estadoJefe.horario })
+    });
+    const msg = `Horarios enviados correctamente a maestros y alumnos (${datos.total_asignaciones} asignación(es)).`;
+    estadoEnvio.textContent = msg;
+    estadoEnvio.className = "estado exito";
+    estado.textContent = msg;
+    estado.className = "estado exito";
+  } catch (err) {
+    estadoEnvio.textContent = err.message;
+    estadoEnvio.className = "estado error";
+    btn.disabled = false;
+  } finally {
+    btn.textContent = "Enviar horarios a maestros y alumnos";
+  }
+}
+
+function construirFilasHorarioJefe(clases) {
+  return clases.map(c =>
+    `<tr><td>${esc(c.grupo)}</td><td>${esc(capitalize(c.materia))}</td><td>${esc(capitalize(c.maestro))}</td>` +
+    `<td>${esc(c.salon)}</td><td>${esc(formatoDia(c.dia))}</td><td>${esc(c.bloque || c.hora_inicio)}</td></tr>`
+  ).join("");
+}
+
+function construirReticulaGrupoJefe(clases) {
+  const matriz = {};
+  DIAS.forEach(d => { matriz[d] = {}; BLOQUES.forEach(b => matriz[d][b.etiqueta] = null); });
+  clases.forEach(c => {
+    const bl = c.bloque || c.hora_inicio;
+    if (matriz[c.dia] && matriz[c.dia][bl] === null) matriz[c.dia][bl] = c;
+  });
+  let html = `<table><thead><tr><th scope="col">Hora \\ D&iacute;a</th>${DIAS.map(d => `<th scope="col">${formatoDia(d)}</th>`).join("")}</tr></thead><tbody>`;
+  BLOQUES.forEach(b => {
+    html += `<tr><th scope="row">${b.etiqueta}</th>`;
+    DIAS.forEach(d => {
+      const c = matriz[d][b.etiqueta];
+      if (c) {
+        html += `<td><div class="clase"><strong>${esc(capitalize(c.materia))}</strong><small>${esc(capitalize(c.maestro))}</small><small>${esc(c.salon)}</small></div></td>`;
+      } else {
+        html += `<td class="empty">-</td>`;
+      }
+    });
+    html += `</tr>`;
+  });
+  return html + "</tbody></table>";
+}
+
+function aplicarEtiquetasTabla(tableId, etiquetas) {
+  const el = document.getElementById(tableId);
+  const tabla = el && el.tagName === "TABLE" ? el : el && el.querySelector("table");
+  if (!tabla) return;
+  etiquetas.forEach((e, i) => tabla.style.setProperty(`--label-${i + 1}`, `"${e}"`));
+}
+
+function iniciarJefe() {
+  document.querySelectorAll(".ciclo-btn").forEach(b => b.addEventListener("click", () => cargarDatosInicialesJefe(b.dataset.ciclo)));
+  document.getElementById("btn-generar-jefe").addEventListener("click", generarHorariosJefe);
+  document.getElementById("btn-enviar-horarios-jefe").addEventListener("click", enviarHorariosJefe);
+  cargarDatosInicialesJefe("impar");
+}
+
 // ---------- Init ----------
-document.getElementById("btn-generar").addEventListener("click", generarHorario);
-document.getElementById("btn-limpiar").addEventListener("click", limpiarTodo);
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") cerrarEdicionGrupo(); });
 configurarAutenticacion();
 iniciarAplicacion();

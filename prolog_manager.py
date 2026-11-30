@@ -33,6 +33,11 @@ PREDICADOS_DINAMICOS = [
     "dia/1",
     "adecuado/3",
     "asignacion_valida/6",
+    "ciclo_actual/1",
+    "materia_semestre/2",
+    "horas_semana_par/3",
+    "asignacion_maestro/3",
+    "sesiones_por_par/3",
     "generar_horario/1",
     "sesiones_requeridas/1",
     "contar_candidatos/2",
@@ -42,6 +47,7 @@ PREDICADOS_DINAMICOS = [
     "mejor_parcial/3",
     "empalme_acumulado/6",
     "cupo_dia_acumulado/5",
+    "contar_materia_dia/4",
     "cupo_semana_acumulado/4",
 ]
 
@@ -195,17 +201,7 @@ class PrologManager:
         for d in DIAS_LABORALES:
             self.prolog.assertz(f"dia({atom(d)})")
 
-        # 3. asignacion_valida/6 (mantenida para consulta individual/compatibilidad).
-        self.prolog.assertz(
-            r"asignacion_valida(Prof, Materia, Grupo, Salon, Dia, Hora) :- "
-            r"profesor(Prof, Materia), "
-            r"grupo_materia(Grupo, Materia), "
-            r"grupo(Grupo, Alumnos), "
-            r"disponible(Prof, Dia, Hora), "
-            r"adecuado(Salon, Alumnos, Materia)"
-        )
-
-        # 4. Empalme contra el acumulado (lista de sesiones ya asignadas).
+        # 3. Empalme contra el acumulado (lista de sesiones ya asignadas).
         self.prolog.assertz(
             r"empalme_acumulado(Prof, Grupo, Salon, Dia, Hora, Acumulado) :- "
             r"member(sesion(Prof, _, _, _, Dia, Hora), Acumulado)"
@@ -219,30 +215,28 @@ class PrologManager:
             r"member(sesion(_, _, _, Salon, Dia, Hora), Acumulado)"
         )
 
-        # 5. Cupo diario acumulado (máx. 2 horas de una misma materia al día por grupo).
+        # 4. Cupo diario acumulado (máx. 2 horas de una misma materia al día por grupo).
+        self.prolog.assertz(r"contar_materia_dia([], _, _, 0)")
+        self.prolog.assertz(
+            r"contar_materia_dia([sesion(_, M, G, _, D, _)|Resto], G, D-M, Total) :- !, "
+            r"contar_materia_dia(Resto, G, D-M, Sub), Total is Sub + 1"
+        )
+        self.prolog.assertz(
+            r"contar_materia_dia([_|Resto], G, D-M, Total) :- "
+            r"contar_materia_dia(Resto, G, D-M, Total)"
+        )
         self.prolog.assertz(
             r"cupo_dia_acumulado(Grupo, Dia, Materia, Max, Acumulado) :- "
-            r"findall(_, member(sesion(_, Materia, Grupo, _, Dia, _), Acumulado), Lista), "
-            r"length(Lista, N), "
+            r"contar_materia_dia(Acumulado, Grupo, Dia-Materia, N), "
             r"N < Max"
         )
 
-        # 6. Cupo semanal acumulado (máx. 4 horas de una misma materia a la semana por grupo).
-        self.prolog.assertz(
-            r"cupo_semana_acumulado(Grupo, Materia, Max, Acumulado) :- "
-            r"findall(_, member(sesion(_, Materia, Grupo, _, _, _), Acumulado), Lista), "
-            r"length(Lista, N), "
-            r"N < Max"
-        )
-
-        # 7. Contar candidatos de una sesión (heurística: menos candidatos = más restringida).
+        # 5. Contar candidatos de una sesión (heurística MRV: menos candidatos primero).
         self.prolog.assertz(
             r"contar_candidatos(sesion(Prof, Materia, Grupo, _, _, _), N) :- "
             r"findall(_, (dia(Dia), disponible(Prof, Dia, Hora), grupo(Grupo, Alumnos), adecuado(Salon, Alumnos, Materia)), C), "
             r"length(C, N)"
         )
-
-        # 8. Ordenar sesiones por restricción (keysort ascendente por conteo de candidatos).
         self.prolog.assertz(
             r"ordenar_por_restriccion(Sesiones, Ordenadas) :- "
             r"maplist(contar_candidatos, Sesiones, Conteos), "
@@ -251,7 +245,7 @@ class PrologManager:
             r"pairs_values(OrdenadasPares, Ordenadas)"
         )
 
-        # 9. Asignar una sesión dada el acumulado actual (genera Día/Hora/Salón por backtracking).
+        # 6. Asignar una sesión dada el acumulado actual.
         self.prolog.assertz(
             r"asignar_una(Prof, Materia, Grupo, Acumulado, sesion(Prof, Materia, Grupo, Salon, Dia, Hora)) :- "
             r"dia(Dia), "
@@ -259,11 +253,10 @@ class PrologManager:
             r"grupo(Grupo, Alumnos), "
             r"adecuado(Salon, Alumnos, Materia), "
             r"\+ empalme_acumulado(Prof, Grupo, Salon, Dia, Hora, Acumulado), "
-            r"cupo_dia_acumulado(Grupo, Dia, Materia, 2, Acumulado), "
-            r"cupo_semana_acumulado(Grupo, Materia, 4, Acumulado)"
+            f"cupo_dia_acumulado(Grupo, Dia, Materia, {MAX_CLASES_POR_MATERIA_DIA}, Acumulado)"
         )
 
-        # 10. Asignar todas las sesiones recursivamente con backtracking y acumulado por lista.
+        # 7. Asignar todas las sesiones recursivamente con backtracking y acumulado por lista.
         self.prolog.assertz(
             r"asignar_todas([], Horario, Horario)"
         )
@@ -274,39 +267,51 @@ class PrologManager:
             r"asignar_todas(Resto, [NuevaSesion|Acumulado], Horario)"
         )
 
-        # 11. Mejor solución parcial (intenta asignar en orden, salta si no puede;
-        #     once/1 evita el backtracking exponencial al tomar una opción por sesión).
+        # 8. Mejor solución parcial (determinista con -> para evitar 2^N ramas).
         self.prolog.assertz(
-            r"mejor_parcial([], Acumulado, Acumulado)"
+            r"mejor_parcial([], Acumulado, Acumulado) :- !"
         )
         self.prolog.assertz(
             r"mejor_parcial([Sesion|Resto], Acumulado, Mejor) :- "
             r"Sesion = sesion(Prof, Materia, Grupo, _, _, _), "
-            r"(   once(asignar_una(Prof, Materia, Grupo, Acumulado, NuevaSesion)), "
-            r"    mejor_parcial(Resto, [NuevaSesion|Acumulado], Mejor) "
+            r"(   once(asignar_una(Prof, Materia, Grupo, Acumulado, NuevaSesion)) "
+            r"->  mejor_parcial(Resto, [NuevaSesion|Acumulado], Mejor) "
             r";   mejor_parcial(Resto, Acumulado, Mejor) "
             r")"
         )
 
-        # 12. Predicado principal: generar_horario(Horario).
-        #     Construye sesiones (4 por par grupo-materia), ordena por restricción,
-        #     intenta solución completa con límite de inferencias, si falla devuelve
-        #     la mejor parcial.
+        # 9. Sesiones por par grupo-materia (usa horas_semana_par/3 si existe, 4 por defecto).
+        self.prolog.assertz(
+            r"sesiones_por_par(Grupo, Materia, N) :- "
+            r"( horas_semana_par(Grupo, Materia, N) -> true ; N = 4 )"
+        )
+
+        # 10. Predicado principal: generar_horario(Horario).
+        #     once(asignar_todas(...)) evita enumerar infinitas permutaciones tras hallar
+        #     la primera solución válida. Si excede el límite, Result = inference_limit_exceeded
+        #     y se recurre a mejor_parcial/3.
         self.prolog.assertz(
             r"generar_horario(Horario) :- "
             r"sesiones_requeridas(Sesiones), "
             r"ordenar_por_restriccion(Sesiones, SesionesOrd), "
-            r"(   call_with_inference_limit(asignar_todas(SesionesOrd, [], Horario), "
-            f"{LIMITE_INFERENCIAS}, _) -> true "
-            r";   mejor_parcial(SesionesOrd, [], Horario) "
+            r"(   call_with_inference_limit(once(asignar_todas(SesionesOrd, [], Horario)), "
+            f"{LIMITE_INFERENCIAS}, Resultado), "
+            r"    Resultado \== inference_limit_exceeded -> ! "
+            r";   mejor_parcial(SesionesOrd, [], Horario), ! "
             r")"
         )
 
-        # 13. Sesiones requeridas: 4 por cada par (grupo, materia) con profesor disponible.
+        # 11. Sesiones requeridas: N por cada par (grupo, materia) con profesor asignado.
         self.prolog.assertz(
             r"sesiones_requeridas(Sesiones) :- "
             r"findall(sesion(Prof, Materia, Grupo, _, _, _), "
-            r"(grupo_materia(Grupo, Materia), profesor(Prof, Materia), between(1, 4, _)), Sesiones)"
+            r"(   grupo_materia(Grupo, Materia), "
+            r"    (   asignacion_maestro(Grupo, Materia, Prof) -> true "
+            r"    ;   profesor(Prof, Materia) "
+            r"    ), "
+            r"    sesiones_por_par(Grupo, Materia, N), "
+            r"    between(1, N, _) "
+            r"), Sesiones)"
         )
 
         logger.info("Reglas compiladas correctamente")
@@ -321,14 +326,17 @@ class PrologManager:
         """
         with self._lock:
             list(self.prolog.query("retractall(clase_registrada(_, _, _, _, _, _))"))
-            resultados = list(self.prolog.query("generar_horario(Horario)"))
+            resultados = list(self.prolog.query(
+                "generar_horario(Horario), "
+                "findall([P, M, G, S, D, H], member(sesion(P, M, G, S, D, H), Horario), Filas)"
+            ))
             if not resultados:
                 return []
 
-            horario_term = resultados[0]["Horario"]
+            filas_term = resultados[0]["Filas"]
             asignaciones: List[Dict] = []
-            for sesion_term in self._iterar_lista_prolog(horario_term):
-                args = self._args_de_termino(sesion_term)
+            for fila in self._iterar_lista_prolog(filas_term):
+                args = list(fila) if isinstance(fila, (list, tuple)) else self._args_de_termino(fila)
                 if len(args) >= 6:
                     asignaciones.append({
                         "Prof": str(args[0]),
@@ -369,15 +377,54 @@ class PrologManager:
     def _args_de_termino(term):
         """Devuelve los argumentos de un término compuesto, o [] si no tiene.
 
-        pyswip puede devolver átomos como strings planos (p. ej.
-        'sesion(Prof, Materia, Grupo, Salon, Dia, Hora)'); en ese caso se
-        hace un parseo ligero por comas (los valores no contienen comas).
+        pyswip puede devolver términos como strings planos (p. ej.
+        \"sesion('Prof', 'FUND,Y ARQ. DE COMP. EN LA NUB', ...)\"); respeta
+        átomos entre comillas simples al separar por comas.
         """
         if isinstance(term, str):
-            m = re.match(r"\w+\((.*)\)\s*$", term.strip())
-            if m:
-                return [a.strip().strip("'") for a in m.group(1).split(",")]
-            return []
+            m = re.match(r"\w+\((.*)\)\s*$", term.strip(), re.DOTALL)
+            if not m:
+                return []
+            cuerpo = m.group(1)
+            args = []
+            buf = []
+            en_comillas = False
+            escape = False
+            profundidad = 0
+            i = 0
+            while i < len(cuerpo):
+                ch = cuerpo[i]
+                if escape:
+                    buf.append(ch)
+                    escape = False
+                elif en_comillas:
+                    if ch == "\\":
+                        escape = True
+                    elif ch == "'":
+                        if i + 1 < len(cuerpo) and cuerpo[i + 1] == "'":
+                            buf.append("'")
+                            i += 1
+                        else:
+                            en_comillas = False
+                    else:
+                        buf.append(ch)
+                else:
+                    if ch == "'":
+                        en_comillas = True
+                    elif ch in "([":
+                        profundidad += 1
+                        buf.append(ch)
+                    elif ch in ")]":
+                        profundidad = max(0, profundidad - 1)
+                        buf.append(ch)
+                    elif ch == "," and profundidad == 0:
+                        args.append("".join(buf).strip())
+                        buf = []
+                    else:
+                        buf.append(ch)
+                i += 1
+            args.append("".join(buf).strip())
+            return args
         args = getattr(term, "args", None)
         if args is None:
             return []

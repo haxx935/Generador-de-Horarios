@@ -42,97 +42,120 @@
   </main>
 
   <main id="portal-jefe" class="portal" hidden>
-    <section class="panel configuracion">
-      <h2>Configuraci&oacute;n</h2>
-      <div class="config-grid">
+    <section class="panel">
+      <h2>Portal del Jefe de Área</h2>
+      <p class="texto-suave">Único rol con acceso al motor generador de horarios.</p>
 
-        <!-- Profesores / Maestros -->
-        <div class="config-card">
-          <h3>Maestros</h3>
-          <ul id="lista-maestros" class="lista-datos"></ul>
-          <div class="form-agregar">
-            <label class="field-label" for="input-m-nombre">Nombre</label>
-            <input type="text" id="input-m-nombre" placeholder="Nombre" required>
-            <label class="field-label" for="input-m-materias">Materias (separadas por coma)</label>
-            <input type="text" id="input-m-materias" placeholder="Matemáticas, Física" required>
-            <label class="field-label" for="input-m-entrada">Entrada</label>
-            <input type="time" id="input-m-entrada" required>
-            <label class="field-label" for="input-m-salida">Salida</label>
-            <input type="time" id="input-m-salida" required>
-            <button type="button" id="btn-agregar-maestro" class="btn btn-sm btn-success">Agregar</button>
-            <span id="error-maestro" class="error-msg" aria-live="polite"></span>
-          </div>
+      <!-- Semestre activo -->
+      <div class="config-card ciclo-card">
+        <h3>Semestre activo</h3>
+        <div class="ciclo-toggle" role="radiogroup" aria-label="Semestre activo">
+          <button type="button" class="btn ciclo-btn btn-primary" data-ciclo="impar" aria-pressed="true">
+            5° Semestre (IS-5A, IS-5B)
+          </button>
+        </div>
+        <p id="ciclo-aviso" class="texto-suave"></p>
+      </div>
+
+      <!-- Asignar maestros a grupos (uno a la vez) -->
+      <section class="panel asignacion-panel">
+        <div class="asignacion-header">
+          <h2>Asignar Maestro por Grupo</h2>
+          <p class="texto-suave">Selecciona un grupo y asigna el docente que impartirá cada materia.</p>
         </div>
 
-        <!-- Grupos -->
-        <div class="config-card">
-          <h3>Grupos</h3>
-          <ul id="lista-grupos" class="lista-datos"></ul>
-          <div class="form-agregar">
-            <label class="field-label" for="input-g-nombre">Nombre (ej. Grupo A)</label>
-            <input type="text" id="input-g-nombre" placeholder="Nombre" required>
-            <fieldset class="checkboxes-container">
-              <legend>Materias</legend>
-              <div id="checkboxes-materias-grupo"></div>
-            </fieldset>
-            <button type="button" id="btn-agregar-grupo" class="btn btn-sm btn-success">Agregar</button>
-            <span id="error-grupo" class="error-msg" aria-live="polite"></span>
-          </div>
+        <!-- Selector de grupo -->
+        <div class="grupo-selector">
+          <label class="field-label" for="select-grupo-jefe">Grupo</label>
+          <select id="select-grupo-jefe" name="grupo" required data-error="select-grupo-jefe-error">
+            <option value="">-- Selecciona grupo --</option>
+          </select>
+          <span id="select-grupo-jefe-error" class="field-error" role="alert"></span>
         </div>
 
-        <!-- Aulas -->
-        <div class="config-card">
-          <h3>Aulas</h3>
-          <ul id="lista-aulas" class="lista-datos"></ul>
-          <div class="form-agregar">
-            <label class="field-label" for="input-a-nombre">Nombre</label>
-            <input type="text" id="input-a-nombre" placeholder="Nombre" required>
-            <label class="field-label" for="input-a-tipo">Tipo</label>
-            <select id="input-a-tipo" required>
-              <option value="">-- Tipo --</option>
-              <option value="salón">Salón</option>
-              <option value="laboratorio de computo">Laboratorio de computo</option>
-              <option value="auditorio">Auditorio</option>
-              <option value="taller">Taller</option>
-            </select>
-            <fieldset class="checkboxes-container">
-              <legend>Materias útiles</legend>
-              <div id="checkboxes-materias-aula"></div>
-            </fieldset>
-            <button type="button" id="btn-agregar-aula" class="btn btn-sm btn-success">Agregar</button>
-            <span id="error-aula" class="error-msg" aria-live="polite"></span>
+        <!-- Panel de materias del grupo seleccionado -->
+        <div id="panel-materias-grupo" hidden>
+          <div class="materias-header">
+            <h3 id="titulo-grupo-actual">Grupo <span id="nombre-grupo-actual"></span></h3>
+            <div class="progreso-grupo">
+              <span id="estado-materias-grupo" class="texto-suave">0 materias asignadas</span>
+              <div class="barra-progreso">
+                <div class="barra-progreso-lleno" id="barra-progreso-grupo"></div>
+              </div>
+            </div>
           </div>
+        <div class="materias-grid" id="tbody-materias-grupo">
+            <!-- Cards de materias se insertan aquí -->
         </div>
+        <div id="error-asignaciones" class="error-msg" role="alert"></div>
+        </div>
+      </section>
 
-      </div>
-    </section>
+      <!-- Matriz progresiva del horario (se va llenando al asignar maestros) -->
+      <section class="panel matriz-preview-panel" id="panel-matriz-preview" hidden>
+        <div class="matriz-header">
+          <h3>Vista previa del horario oficial</h3>
+          <p class="texto-suave">Se va llenando a medida que asignas maestros a cada grupo.</p>
+        </div>
+        <div class="table-wrapper" role="region" aria-labelledby="matriz-preview-caption">
+          <table id="tabla-matriz-preview">
+            <caption id="matriz-preview-caption">Matriz de horas: Días × Bloques</caption>
+            <thead>
+              <tr>
+                <th scope="col">Hora \\ Día</th>
+                <th scope="col">Lunes</th>
+                <th scope="col">Martes</th>
+                <th scope="col">Miércoles</th>
+                <th scope="col">Jueves</th>
+                <th scope="col">Viernes</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-matriz-preview"></tbody>
+          </table>
+        </div>
+        <p id="estado-matriz-preview" class="texto-suave"></p>
+      </section>
 
-    <section class="panel acciones">
-      <div class="acciones-group">
-        <button type="button" id="btn-generar" class="btn btn-primary">Generar Horario</button>
-        <button type="button" id="btn-limpiar" class="btn btn-secondary">Limpiar Todo</button>
-        <button type="button" id="btn-exportar-csv" class="btn btn-export" disabled>Exportar CSV</button>
-      </div>
-      <div id="estado" class="estado"></div>
-    </section>
+      <!-- Acción: generar horario -->
+      <section class="panel acciones-jefe">
+        <div class="acciones-group acciones-jefe-group">
+          <button type="button" id="btn-generar-jefe" class="btn btn-primary btn-accion-principal">
+            <span>Generar Horarios Oficiales</span>
+          </button>
+        </div>
+        <p id="estado-generacion" class="estado"></p>
+      </section>
 
-    <section class="panel resultado" id="panel-resultado" hidden>
-      <h2>Horario Generado</h2>
-      <div class="filtros">
-        <label>Maestro: <select id="select-maestro"><option value="">-- Maestro --</option></select></label>
-        <label>Grupo: <select id="select-grupo"><option value="">-- Grupo --</option></select></label>
-      </div>
-      <div class="tabs">
-        <button class="tab-btn active" data-tab="vista-maestro">Por Maestro</button>
-        <button class="tab-btn" data-tab="vista-grupo">Por Grupo</button>
-      </div>
-      <div id="vista-maestro" class="tab-content active">
-        <div id="contenedor-tabla-maestro"></div>
-      </div>
-      <div id="vista-grupo" class="tab-content">
-        <div id="contenedor-reticula-grupo"></div>
-      </div>
-      <div id="resumen" class="resumen"></div>
+      <!-- Resultado: matrices por grupo + tabla + botón enviar -->
+      <section class="panel resultado" id="panel-resultado-jefe" hidden>
+        <h2>Horario Generado (5° Semestre)</h2>
+        <div id="selector-matrices-jefe" class="tabs" role="tablist" aria-label="Seleccionar matriz por grupo"></div>
+        <div id="reticula-horario-jefe" class="tabla-horario"></div>
+        <div class="table-wrapper" role="region" aria-labelledby="horario-table-caption" style="margin-top:1.25rem;">
+          <table id="tabla-horario-jefe">
+            <caption id="horario-table-caption">Asignaciones del horario oficial propuesto</caption>
+            <thead>
+              <tr>
+                <th scope="col">Grupo</th>
+                <th scope="col">Materia</th>
+                <th scope="col">Maestro</th>
+                <th scope="col">Salón</th>
+                <th scope="col">Día</th>
+                <th scope="col">Hora</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-horario-jefe"></tbody>
+          </table>
+        </div>
+        <div id="resumen-jefe" class="resumen"></div>
+        <div id="no-cubiertas-jefe" class="estado error" hidden></div>
+        <div class="acciones-group acciones-enviar-abajo" style="margin-top:1.25rem;">
+          <button type="button" id="btn-enviar-horarios-jefe" class="btn btn-success btn-accion-principal" disabled>
+            <span>Enviar horarios a maestros y alumnos</span>
+          </button>
+        </div>
+        <p id="estado-envio-jefe" class="estado"></p>
+      </section>
     </section>
   </main>
 
