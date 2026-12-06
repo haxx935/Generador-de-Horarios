@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal del Alumno (Inscripción Inteligente) · Generador de Horarios</title>
+  <!-- Reutiliza EXACTAMENTE la línea gráfica global del proyecto (no se modifica). -->
+  <link rel="stylesheet" href="../style.css">
+  <!-- Estilos aislados y aditivos de esta sección. -->
+  <link rel="stylesheet" href="portal_alumno_inscripcion.css">
+</head>
+<body>
+  <header>
+    <h1>Generador Inteligente de Horarios</h1>
+    <p>Sistema basado en programación lógica (SWI-Prolog + Python + JSON) con acceso por roles</p>
+  </header>
+
+  <!--
+    Portal del Alumno (Inscripción Inteligente)
+    Sección aislada. Solo se renderiza para usuarios autenticados con rol "Alumno".
+    La lógica vive en portal_alumno_inscripcion.js + servicio_inscripcion.js.
+    Integración sin tocar app.js: ruta dedicada (Flask) o archivo standalone.
+  -->
+  <main id="portal-alumno-inscripcion" class="portal" aria-label="Portal del Alumno (Inscripción Inteligente)">
+    <section class="panel">
+      <h2>Portal del Alumno (Inscripción Inteligente)</h2>
+      <p class="estado cargando" role="status">Cargando tu información académica…</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 Generador de Horarios - Programación Lógica</p>
+  </footer>
+
+  <!-- Lógica pura (datos + reglas) y luego el componente de vista. -->
+  <script src="servicio_inscripcion.js"></script>
+  <script src="portal_alumno_inscripcion.js"></script>
+</body>
+</html>

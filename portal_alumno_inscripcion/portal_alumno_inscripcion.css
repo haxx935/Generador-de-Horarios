@@ -1,0 +1,150 @@
+/* =====================================================================
+ * Portal del Alumno (Inscripción Inteligente) — estilos AISLADOS y aditivos.
+ * No redefine ni sobreescribe ningún estilo global del proyecto.
+ * Reutiliza las variables CSS de :root de style.css y sus clases base
+ * (panel, btn, materia-card, tabla-horario, clase, estado, badge...).
+ * Todo está namespaced bajo #portal-alumno-inscripcion.
+ * ===================================================================== */
+
+#portal-alumno-inscripcion {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+
+#portal-alumno-inscripcion code {
+  background: #f1f5f9;
+  padding: 0.05rem 0.35rem;
+  border-radius: 4px;
+  font-size: 0.82rem;
+  color: var(--color-primary-dark);
+}
+
+/* ---------- Encabezado del alumno ---------- */
+#portal-alumno-inscripcion .panel-encabezado { margin: 0; }
+#portal-alumno-inscripcion .pai-encabezado {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+#portal-alumno-inscripcion .pai-encabezado h2 { margin-bottom: 0.25rem; }
+#portal-alumno-inscripcion .encabezado-alumno { margin: 0; }
+#portal-alumno-inscripcion .encabezado-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem 1.25rem;
+}
+#portal-alumno-inscripcion .encabezado-nombre { font-size: 1.05rem; font-weight: 700; }
+#portal-alumno-inscripcion .badge-ciclo[data-ciclo="impar"] { background-color: #dbeafe; color: #1e40af; border-color: #bfdbfe; }
+#portal-alumno-inscripcion .badge-ciclo[data-ciclo="par"] { background-color: #fef3c7; color: #92400e; border-color: #fde68a; }
+
+/* ---------- Catálogo ---------- */
+#portal-alumno-inscripcion .catalogo-columnas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+  margin-top: 1rem;
+}
+#portal-alumno-inscripcion .catalogo-titulo {
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin: 0 0 0.75rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--color-border);
+}
+#portal-alumno-inscripcion .catalogo-titulo-hab { color: var(--color-success-dark); border-bottom-color: #bbf7d0; }
+#portal-alumno-inscripcion .catalogo-titulo-bloq { color: var(--color-text-muted); border-bottom-color: var(--color-border); }
+
+#portal-alumno-inscripcion .materia-meta { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.2rem; }
+#portal-alumno-inscripcion .materia-ayuda { display: block; font-size: 0.78rem; margin-top: 0.25rem; }
+#portal-alumno-inscripcion .materia-ayuda-bloqueada { color: var(--color-danger); }
+#portal-alumno-inscripcion .materia-estado-col { display: flex; flex-direction: column; gap: 0.3rem; align-items: flex-end; }
+
+/* Materias HABILITADAS (verde) */
+#portal-alumno-inscripcion .materia-habilitada {
+  border-left: 4px solid var(--color-success);
+  background: #f0fdf4;
+}
+#portal-alumno-inscripcion .materia-habilitada:hover { border-color: var(--color-success); }
+#portal-alumno-inscripcion .estado-habilitada {
+  background: #dcfce7; color: #166534; border: 1px solid #bbf7d0;
+  font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+  padding: 0.25rem 0.6rem; border-radius: 999px; white-space: nowrap;
+}
+
+/* Materias BLOQUEADAS (gris + candado) */
+#portal-alumno-inscripcion .materia-bloqueada {
+  border-left: 4px solid var(--color-secondary);
+  background: #f1f5f9;
+  color: var(--color-text-muted);
+  opacity: 0.85;
+  cursor: not-allowed;
+  filter: grayscale(0.15);
+}
+#portal-alumno-inscripcion .materia-bloqueada:hover { border-color: var(--color-secondary); box-shadow: none; }
+#portal-alumno-inscripcion .materia-bloqueada .materia-nombre { color: var(--color-text-muted); }
+#portal-alumno-inscripcion .estado-bloqueada {
+  background: #e2e8f0; color: #475569; border: 1px solid #cbd5e1;
+  font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+  padding: 0.25rem 0.6rem; border-radius: 999px; white-space: nowrap;
+}
+
+/* ---------- Tabs (reutiliza .tabs/.tab-btn global) ---------- */
+#portal-alumno-inscripcion .tab-content { display: none; animation: fadeIn 0.2s ease; }
+#portal-alumno-inscripcion .tab-content.active { display: block; }
+
+/* ---------- Elección manual ---------- */
+#portal-alumno-inscripcion .manual-lista { display: flex; flex-direction: column; gap: 0.75rem; }
+#portal-alumno-inscripcion .materia-manual {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  padding: 0.5rem 0.85rem;
+}
+#portal-alumno-inscripcion .materia-manual > summary {
+  cursor: pointer;
+  display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;
+  padding: 0.4rem 0; list-style: none;
+}
+#portal-alumno-inscripcion .materia-manual > summary::-webkit-details-marker { display: none; }
+#portal-alumno-inscripcion .materia-manual > summary::before { content: "▸"; color: var(--color-primary); transition: transform 0.15s; }
+#portal-alumno-inscripcion .materia-manual[open] > summary::before { content: "▾"; }
+#portal-alumno-inscripcion .materia-manual-body { padding: 0.5rem 0 0.25rem; }
+
+#portal-alumno-inscripcion .seccion-oficial {
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  margin-top: 0.6rem;
+  background: #fafbfc;
+  padding: 0.6rem 0.75rem;
+}
+#portal-alumno-inscripcion .seccion-header { display: flex; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.4rem; }
+#portal-alumno-inscripcion .seccion-clases { display: flex; flex-direction: column; gap: 0.3rem; }
+#portal-alumno-inscripcion .clase-check { align-items: flex-start; }
+#portal-alumno-inscripcion .clase-check.clase-conflicto {
+  background: #fee2e2; border-radius: 6px; padding: 0.25rem 0.4rem;
+}
+
+/* ---------- Validación ---------- */
+#portal-alumno-inscripcion .panel-aviso { margin-top: 1rem; padding: 0.85rem 1rem; }
+#portal-alumno-inscripcion .panel-aviso:empty { display: none; }
+#portal-alumno-inscripcion .estado ul { margin: 0.35rem 0 0 1.1rem; }
+#portal-alumno-inscripcion .clase-conflicto { outline: 2px solid var(--color-danger); outline-offset: -2px; }
+
+/* ---------- Retícula semanal ---------- */
+#portal-alumno-inscripcion .tabla-horario { overflow-x: auto; margin-top: 1rem; }
+#portal-alumno-inscripcion .tabla-reticula { min-width: 720px; }
+#portal-alumno-inscripcion .tabla-reticula td { height: 84px; }
+
+/* ---------- Confirmar ---------- */
+#portal-alumno-inscripcion .acciones-confirmar { margin-top: 1.25rem; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 768px) {
+  #portal-alumno-inscripcion .catalogo-columnas { grid-template-columns: 1fr; }
+  #portal-alumno-inscripcion .materia-estado-col { align-items: flex-start; }
+  #portal-alumno-inscripcion .pai-encabezado { flex-direction: column; }
+}
