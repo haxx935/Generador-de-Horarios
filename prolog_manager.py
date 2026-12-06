@@ -18,7 +18,8 @@ logger = logging.getLogger(__name__)
 # Días laborables y cupos máximos.
 DIAS_LABORALES = ["lunes", "martes", "miercoles", "jueves", "viernes"]
 MAX_CLASES_POR_MATERIA_DIA = 2
-MAX_CLASES_SEMANA = 4
+MAX_CLASES_PROFESOR_DIA = 4
+MAX_HORAS_GRUPO_DIA = 6
 LIMITE_INFERENCIAS = 2000000
 
 # Predicados dinámicos (hechos y reglas que se cargan en tiempo de ejecución).
@@ -31,6 +32,10 @@ PREDICADOS_DINAMICOS = [
     "grupo_materia/2",
     "requiere/2",
     "dia/1",
+    "dia_ordenado_grupo/3",
+    "siguiente_hora/2",
+    "limite_horario/2",
+    "hora_en_rango/1",
     "adecuado/3",
     "asignacion_valida/6",
     "ciclo_actual/1",
@@ -40,14 +45,20 @@ PREDICADOS_DINAMICOS = [
     "sesiones_por_par/3",
     "generar_horario/1",
     "sesiones_requeridas/1",
+    "bloques_requeridos/1",
     "contar_candidatos/2",
     "ordenar_por_restriccion/2",
     "asignar_una/5",
+    "asignar_bloque_2h/6",
     "asignar_todas/3",
     "mejor_parcial/3",
     "empalme_acumulado/6",
     "cupo_dia_acumulado/5",
+    "cupo_dia_profesor/4",
+    "cupo_dia_grupo/4",
     "contar_materia_dia/4",
+    "contar_profesor_dia/4",
+    "contar_grupo_dia/4",
     "cupo_semana_acumulado/4",
 ]
 
@@ -197,9 +208,25 @@ class PrologManager:
             r"EquipoSalon = EquipoRequerido"
         )
 
-        # 2. Días laborables.
+        # 2. Días laborables, pares de horas consecutivas y límite horario entrada/salida.
         for d in DIAS_LABORALES:
             self.prolog.assertz(f"dia({atom(d)})")
+        self.prolog.assertz(
+            r"siguiente_hora(H1, H2) :- "
+            r"(   limite_horario(7, _) "
+            r"->  member(H1-H2, ['07:00'-'08:00', '09:00'-'10:00', '11:00'-'12:00', "
+            r"                   '08:00'-'09:00', '10:00'-'11:00', '12:00'-'13:00']) "
+            r";   member(H1-H2, ['08:00'-'09:00', '10:00'-'11:00', '12:00'-'13:00', '14:00'-'15:00', "
+            r"                   '07:00'-'08:00', '09:00'-'10:00', '11:00'-'12:00', '13:00'-'14:00']) "
+            r")"
+        )
+        self.prolog.assertz(
+            r"hora_en_rango(Hora) :- "
+            r"(   limite_horario(Entrada, Salida) "
+            r"->  sub_atom(Hora, 0, 2, _, HStr), atom_number(HStr, H), H >= Entrada, H < Salida "
+            r";   true "
+            r")"
+        )
 
         # 3. Empalme contra el acumulado (lista de sesiones ya asignadas).
         self.prolog.assertz(
@@ -215,7 +242,7 @@ class PrologManager:
             r"member(sesion(_, _, _, Salon, Dia, Hora), Acumulado)"
         )
 
-        # 4. Cupo diario acumulado (máx. 2 horas de una misma materia al día por grupo).
+        # 4. Cupos diarios acumulados (materia/grupo, profesor y grupo por día).
         self.prolog.assertz(r"contar_materia_dia([], _, _, 0)")
         self.prolog.assertz(
             r"contar_materia_dia([sesion(_, M, G, _, D, _)|Resto], G, D-M, Total) :- !, "
@@ -231,7 +258,53 @@ class PrologManager:
             r"N < Max"
         )
 
-        # 5. Contar candidatos de una sesión (heurística MRV: menos candidatos primero).
+        self.prolog.assertz(r"contar_profesor_dia([], _, _, 0)")
+        self.prolog.assertz(
+            r"contar_profesor_dia([sesion(P, _, _, _, D, _)|Resto], P, D, Total) :- !, "
+            r"contar_profesor_dia(Resto, P, D, Sub), Total is Sub + 1"
+        )
+        self.prolog.assertz(
+            r"contar_profesor_dia([_|Resto], P, D, Total) :- "
+            r"contar_profesor_dia(Resto, P, D, Total)"
+        )
+        self.prolog.assertz(
+            r"cupo_dia_profesor(Prof, Dia, HorasNuevas, Acumulado) :- "
+            r"contar_profesor_dia(Acumulado, Prof, Dia, N), "
+            f"N + HorasNuevas =< {MAX_CLASES_PROFESOR_DIA}"
+        )
+
+        self.prolog.assertz(r"contar_grupo_dia([], _, _, 0)")
+        self.prolog.assertz(
+            r"contar_grupo_dia([sesion(_, _, G, _, D, _)|Resto], G, D, Total) :- !, "
+            r"contar_grupo_dia(Resto, G, D, Sub), Total is Sub + 1"
+        )
+        self.prolog.assertz(
+            r"contar_grupo_dia([_|Resto], G, D, Total) :- "
+            r"contar_grupo_dia(Resto, G, D, Total)"
+        )
+        self.prolog.assertz(
+            r"cupo_dia_grupo(Grupo, Dia, HorasNuevas, Acumulado) :- "
+            r"contar_grupo_dia(Acumulado, Grupo, Dia, N), "
+            f"N + HorasNuevas =< {MAX_HORAS_GRUPO_DIA}"
+        )
+
+        # Días ordenados de menor a mayor carga para el grupo (equilibra lunes-viernes).
+        self.prolog.assertz(
+            r"dia_ordenado_grupo(Grupo, Acumulado, Dia) :- "
+            r"findall(Carga-D, (dia(D), contar_grupo_dia(Acumulado, Grupo, D, Carga)), Pares), "
+            r"keysort(Pares, Ordenados), "
+            r"member(_-Dia, Ordenados)"
+        )
+
+        # 5. Contar candidatos de un bloque/sesión (heurística MRV + grado del profesor).
+        self.prolog.assertz(
+            r"contar_candidatos(bloque(Prof, Materia, Grupo, _), Score) :- !, "
+            r"findall(_, (dia(Dia), siguiente_hora(H1, H2), disponible(Prof, Dia, H1), disponible(Prof, Dia, H2), grupo(Grupo, Alumnos), adecuado(Salon, Alumnos, Materia)), C), "
+            r"length(C, Cand), "
+            r"findall(_, (grupo_materia(G2, M2), (asignacion_maestro(G2, M2, Prof) -> true ; profesor(Prof, M2))), CargaP), "
+            r"length(CargaP, NumPares), "
+            r"Score is Cand - NumPares * 100"
+        )
         self.prolog.assertz(
             r"contar_candidatos(sesion(Prof, Materia, Grupo, _, _, _), N) :- "
             r"findall(_, (dia(Dia), disponible(Prof, Dia, Hora), grupo(Grupo, Alumnos), adecuado(Salon, Alumnos, Materia)), C), "
@@ -245,26 +318,57 @@ class PrologManager:
             r"pairs_values(OrdenadasPares, Ordenadas)"
         )
 
-        # 6. Asignar una sesión dada el acumulado actual.
+        # 6. Asignar un bloque consecutivo de 2 horas (mínimo 2 horas por clase).
+        self.prolog.assertz(
+            r"asignar_bloque_2h(Prof, Materia, Grupo, Acumulado, "
+            r"sesion(Prof, Materia, Grupo, Salon, Dia, H1), "
+            r"sesion(Prof, Materia, Grupo, Salon, Dia, H2)) :- "
+            r"dia_ordenado_grupo(Grupo, Acumulado, Dia), "
+            r"cupo_dia_profesor(Prof, Dia, 2, Acumulado), "
+            r"cupo_dia_grupo(Grupo, Dia, 2, Acumulado), "
+            r"contar_materia_dia(Acumulado, Grupo, Dia-Materia, NM), NM =:= 0, "
+            r"siguiente_hora(H1, H2), "
+            r"hora_en_rango(H1), "
+            r"hora_en_rango(H2), "
+            r"disponible(Prof, Dia, H1), "
+            r"disponible(Prof, Dia, H2), "
+            r"\+ member(sesion(Prof, _, _, _, Dia, H1), Acumulado), "
+            r"\+ member(sesion(Prof, _, _, _, Dia, H2), Acumulado), "
+            r"\+ member(sesion(_, _, Grupo, _, Dia, H1), Acumulado), "
+            r"\+ member(sesion(_, _, Grupo, _, Dia, H2), Acumulado), "
+            r"grupo(Grupo, Alumnos), "
+            r"once((adecuado(Salon, Alumnos, Materia), "
+            r"\+ member(sesion(_, _, _, Salon, Dia, H1), Acumulado), "
+            r"\+ member(sesion(_, _, _, Salon, Dia, H2), Acumulado)))"
+        )
+
+        # 6b. Asignar una sesión individual (respaldo si algún par tiene 1 hora impar).
         self.prolog.assertz(
             r"asignar_una(Prof, Materia, Grupo, Acumulado, sesion(Prof, Materia, Grupo, Salon, Dia, Hora)) :- "
             r"dia(Dia), "
             r"disponible(Prof, Dia, Hora), "
+            r"hora_en_rango(Hora), "
             r"grupo(Grupo, Alumnos), "
             r"adecuado(Salon, Alumnos, Materia), "
             r"\+ empalme_acumulado(Prof, Grupo, Salon, Dia, Hora, Acumulado), "
-            f"cupo_dia_acumulado(Grupo, Dia, Materia, {MAX_CLASES_POR_MATERIA_DIA}, Acumulado)"
+            f"cupo_dia_acumulado(Grupo, Dia, Materia, {MAX_CLASES_POR_MATERIA_DIA}, Acumulado), "
+            r"cupo_dia_profesor(Prof, Dia, 1, Acumulado), "
+            r"cupo_dia_grupo(Grupo, Dia, 1, Acumulado)"
         )
 
-        # 7. Asignar todas las sesiones recursivamente con backtracking y acumulado por lista.
+        # 7. Asignar todos los bloques recursivamente con backtracking y acumulado por lista.
         self.prolog.assertz(
             r"asignar_todas([], Horario, Horario)"
         )
         self.prolog.assertz(
-            r"asignar_todas([Sesion|Resto], Acumulado, Horario) :- "
-            r"Sesion = sesion(Prof, Materia, Grupo, _, _, _), "
-            r"asignar_una(Prof, Materia, Grupo, Acumulado, NuevaSesion), "
-            r"asignar_todas(Resto, [NuevaSesion|Acumulado], Horario)"
+            r"asignar_todas([bloque(Prof, Materia, Grupo, 2)|Resto], Acumulado, Horario) :- !, "
+            r"asignar_bloque_2h(Prof, Materia, Grupo, Acumulado, S1, S2), "
+            r"asignar_todas(Resto, [S2, S1|Acumulado], Horario)"
+        )
+        self.prolog.assertz(
+            r"asignar_todas([bloque(Prof, Materia, Grupo, 1)|Resto], Acumulado, Horario) :- !, "
+            r"asignar_una(Prof, Materia, Grupo, Acumulado, S1), "
+            r"asignar_todas(Resto, [S1|Acumulado], Horario)"
         )
 
         # 8. Mejor solución parcial (determinista con -> para evitar 2^N ramas).
@@ -272,10 +376,16 @@ class PrologManager:
             r"mejor_parcial([], Acumulado, Acumulado) :- !"
         )
         self.prolog.assertz(
-            r"mejor_parcial([Sesion|Resto], Acumulado, Mejor) :- "
-            r"Sesion = sesion(Prof, Materia, Grupo, _, _, _), "
-            r"(   once(asignar_una(Prof, Materia, Grupo, Acumulado, NuevaSesion)) "
-            r"->  mejor_parcial(Resto, [NuevaSesion|Acumulado], Mejor) "
+            r"mejor_parcial([bloque(Prof, Materia, Grupo, 2)|Resto], Acumulado, Mejor) :- !, "
+            r"(   once(asignar_bloque_2h(Prof, Materia, Grupo, Acumulado, S1, S2)) "
+            r"->  mejor_parcial(Resto, [S2, S1|Acumulado], Mejor) "
+            r";   mejor_parcial(Resto, Acumulado, Mejor) "
+            r")"
+        )
+        self.prolog.assertz(
+            r"mejor_parcial([bloque(Prof, Materia, Grupo, 1)|Resto], Acumulado, Mejor) :- !, "
+            r"(   once(asignar_una(Prof, Materia, Grupo, Acumulado, S1)) "
+            r"->  mejor_parcial(Resto, [S1|Acumulado], Mejor) "
             r";   mejor_parcial(Resto, Acumulado, Mejor) "
             r")"
         )
@@ -287,21 +397,34 @@ class PrologManager:
         )
 
         # 10. Predicado principal: generar_horario(Horario).
-        #     once(asignar_todas(...)) evita enumerar infinitas permutaciones tras hallar
-        #     la primera solución válida. Si excede el límite, Result = inference_limit_exceeded
-        #     y se recurre a mejor_parcial/3.
         self.prolog.assertz(
             r"generar_horario(Horario) :- "
-            r"sesiones_requeridas(Sesiones), "
-            r"ordenar_por_restriccion(Sesiones, SesionesOrd), "
-            r"(   call_with_inference_limit(once(asignar_todas(SesionesOrd, [], Horario)), "
+            r"bloques_requeridos(Bloques), "
+            r"ordenar_por_restriccion(Bloques, BloquesOrd), "
+            r"(   call_with_inference_limit(once(asignar_todas(BloquesOrd, [], Horario)), "
             f"{LIMITE_INFERENCIAS}, Resultado), "
             r"    Resultado \== inference_limit_exceeded -> ! "
-            r";   mejor_parcial(SesionesOrd, [], Horario), ! "
+            r";   mejor_parcial(BloquesOrd, [], Horario), ! "
             r")"
         )
 
-        # 11. Sesiones requeridas: N por cada par (grupo, materia) con profesor asignado.
+        # 11. Bloques requeridos: divide N horas semanales en bloques de 2h (+ 1h si es impar).
+        self.prolog.assertz(
+            r"bloques_requeridos(Bloques) :- "
+            r"findall(bloque(Prof, Materia, Grupo, Dur), "
+            r"(   grupo_materia(Grupo, Materia), "
+            r"    (   asignacion_maestro(Grupo, Materia, Prof) -> true "
+            r"    ;   profesor(Prof, Materia) "
+            r"    ), "
+            r"    sesiones_por_par(Grupo, Materia, N), "
+            r"    Num2 is N // 2, Resto1 is N mod 2, "
+            r"    (   between(1, Num2, _), Dur = 2 "
+            r"    ;   Resto1 =:= 1, Dur = 1 "
+            r"    ) "
+            r"), Bloques)"
+        )
+
+        # Compatibilidad con sesiones_requeridas/1.
         self.prolog.assertz(
             r"sesiones_requeridas(Sesiones) :- "
             r"findall(sesion(Prof, Materia, Grupo, _, _, _), "
@@ -429,8 +552,3 @@ class PrologManager:
         if args is None:
             return []
         return list(args)
-
-    # --- compatibilidad con la API anterior (legacy) ------------------
-    def obtener_asignaciones_validas(self, max_clases_por_materia_dia: int = MAX_CLASES_POR_MATERIA_DIA) -> List[Dict]:
-        """Devuelve las asignaciones generadas por Prolog (interfaz legacy)."""
-        return self.generar_horario_prolog()

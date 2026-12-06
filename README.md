@@ -54,7 +54,7 @@ PBKDF2 con sal, nunca en texto plano):
 |---------|-----------|-----|--------|-----------------|
 | `jefe` | `jefe123` | `jefe` | `/jefe` | `area` |
 | `maestro` | `maestro123` | `maestro` | `/maestro` | `materias` que imparte |
-| `alumno` | `alumno123` | `alumno` | `/alumno` | `semestre`, `grupo`, `materias_aprobadas` y `kardex` |
+| `alumno` | `alumno123` | `alumno` | `/alumno` | `semestre` y `grupo` |
 
 El nombre del maestro demo (`Prof. Matemáticas`) coincide con un maestro de la
 configuración, y el grupo del alumno demo (`Grupo A`) coincide con un grupo, para
@@ -70,7 +70,8 @@ Flujo de autenticación:
    una cookie `HttpOnly`. Cuando la página se sirve desde Flask (puerto 5000) se
    usa la cookie; con `file://` o Live Server se envía `Authorization: Bearer <token>`.
 4. `/api/horario` filtra el último horario generado: el `jefe` ve todo, el `maestro`
-   ve sus clases y el `alumno` ve las de su grupo.
+   ve sus clases y el `alumno` ve las de su grupo. Tanto el maestro como el alumno
+   ven su horario como una retícula de días × bloques.
 5. Si el token deja de ser válido (por ejemplo al reiniciar Flask), cualquier
    petición con `401` devuelve automáticamente al login. `usuarios.json` se vuelve
    a leer en cada inicio de sesión, así que cambiar contraseñas no requiere
@@ -178,8 +179,6 @@ pues `"null"` aceptaría peticiones de cualquier página con origen opaco.
 | `models.py` | Modelos de datos (Profesor, Disponibilidad, Salon, Grupo, Requerimiento, Clase) |
 | `config.py` | Lectura de `horario_config.json` |
 | `horario_generator.py` | Carga hechos, llama una vez a Prolog y convierte el resultado en objetos Clase |
-| `scheduler.py` | Mantenido por retrocompatibilidad (ya no se usa en el flujo principal) |
-| `output_formatter.py` | Mantenido por retrocompatibilidad (ya no se usa en el flujo principal) |
 | `main.py` | Punto de entrada |
 | `app.js`, `index.html`, `style.css` | Frontend estático |
 | `horario_config.json` | Datos por defecto del sistema |
@@ -200,5 +199,5 @@ inválidas, reglas Prolog de roles, acceso demo, invalidación de sesiones,
 protección de rutas y filtrado del horario por rol.
 
 `tests/test_prolog.py` cubre: ausencia de empalmes (profesor, grupo, aula), topes diarios y semanales,
-cobertura completa (40 clases con datos de `app.js`), consistencia entre llamadas
+cobertura completa (40 clases con los datos de prueba), consistencia entre llamadas
 repetidas, solución parcial cuando no hay horario completo, y endpoints de la API.

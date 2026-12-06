@@ -90,7 +90,7 @@ class DataLoader:
                 materias_entradas = [""]
             grupo = Grupo(nombre, alumnos, materias_entradas[0])
             grupos.append(grupo)
-            # Registrar grupo/2 una sola vez (evitar grupo_materia duplicado de to_prolog_hechos)
+            # Registrar grupo/2 una sola vez (evita duplicar grupo_materia)
             prolog.assertz(f"grupo({atom(nombre)}, {alumnos})")
 
             # Registrar grupo_materia para cada materia de este nombre.

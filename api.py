@@ -1,6 +1,5 @@
 import json
 import logging
-import random
 import threading
 from collections import defaultdict
 from datetime import datetime, timezone
@@ -63,164 +62,9 @@ SALONES_JEFE = [
 ]
 
 DIAS_LABORALES = ["lunes", "martes", "miercoles", "jueves", "viernes"]
-BLOQUES_HORA = [f"{h:02d}:00" for h in range(8, 16)]
-
-
-def generar_horario_python_puro(asignaciones_payload: list, salones: list, ciclo: str) -> dict:
-    """Generador de horarios en Python puro (sin Prolog).
-
-    Algoritmo de backtracking con múltiples intentos aleatorios:
-    - Para cada par grupo-materia, busca los primeros 4 slots libres
-    - Si no puede colocar todas las horas, intenta reorganizar asignaciones previas
-    - Repite con diferentes ordenes aleatorios y guarda el mejor resultado
-    """
-    import random
-
-    # Salones indexados por equipo
-    salones_por_equipo = defaultdict(list)
-    for s in salones:
-        salones_por_equipo[s["equipo"]].append(s["nombre"])
-    todos_los_salones = [s["nombre"] for s in salones]
-
-    # Equipo requerido por materia (desde el catálogo)
-    materias_cat = _cargar_materias()
-    equipo_por_materia = {m["nombre"]: m.get("equipo_requerido", "proyector") for m in materias_cat}
-
-    DIAS_LABORALES = ["lunes", "martes", "miercoles", "jueves", "viernes"]
-    BLOQUES_HORA = [f"{h:02d}:00" for h in range(8, 16)]
-    HORAS_POR_PAR = 4
-
-    # Construir lista de trabajo: un registro por par grupo-materia
-    trabajo = []
-    for asignacion in asignaciones_payload:
-        grupo = asignacion["grupo"]
-        materia = asignacion["materia"]
-        maestro = asignacion["maestro"]
-        horas = int(asignacion.get("horas_semana", HORAS_POR_PAR))
-        equipo = equipo_por_materia.get(materia, "proyector")
-        salones_disponibles = salones_por_equipo.get(equipo, todos_los_salones)
-        trabajo.append({
-            "grupo": grupo,
-            "materia": materia,
-            "maestro": maestro,
-            "horas": horas,
-            "salones": list(salones_disponibles),
-        })
-
-    # Ordenar por restricción: menos opciones de salón primero
-    trabajo.sort(key=lambda t: len(t["salones"]))
-
-    mejor_resultado = []
-    mejor_total_horas = -1
-
-    # Calcular horas totales esperadas y mapeo esperado
-    total_esperado = 0
-    esperado = {}
-    for a in asignaciones_payload:
-        hs = int(a.get("horas_semana", HORAS_POR_PAR))
-        esperado[(a["grupo"], a["materia"])] = hs
-        total_esperado += hs
-
-    # Intentar con diferentes semillas aleatorias (más intentos para ciclo par)
-    num_intentos = 1000 if len(trabajo) > 40 else 300
-
-    for intento in range(num_intentos):
-        random.seed(intento)
-        trabajo_mezclado = list(trabajo)
-        random.shuffle(trabajo_mezclado)
-
-        ocupado_maestro = set()
-        ocupado_grupo = set()
-        ocupado_salon = set()
-        asignaciones_finales = []
-
-        for sesion in trabajo_mezclado:
-            grupo = sesion["grupo"]
-            materia = sesion["materia"]
-            maestro = sesion["maestro"]
-            horas_necesarias = sesion["horas"]
-            salones_disponibles = sesion["salones"]
-
-            horas_asignadas = 0
-
-            # Generar todos los slots posibles y mezclar
-            slots_posibles = []
-            for dia in DIAS_LABORALES:
-                for hora in BLOQUES_HORA:
-                    if (maestro, dia, hora) not in ocupado_maestro and (grupo, dia, hora) not in ocupado_grupo:
-                        for s_nombre in salones_disponibles:
-                            if (s_nombre, dia, hora) not in ocupado_salon:
-                                slots_posibles.append((dia, hora, s_nombre))
-
-            random.shuffle(slots_posibles)
-
-            for dia, hora, salon in slots_posibles:
-                if horas_asignadas >= horas_necesarias:
-                    break
-                # Verificar de nuevo
-                if (maestro, dia, hora) in ocupado_maestro:
-                    continue
-                if (grupo, dia, hora) in ocupado_grupo:
-                    continue
-                if (salon, dia, hora) in ocupado_salon:
-                    continue
-
-                ocupado_maestro.add((maestro, dia, hora))
-                ocupado_grupo.add((grupo, dia, hora))
-                ocupado_salon.add((salon, dia, hora))
-                asignaciones_finales.append({
-                    "maestro": maestro,
-                    "materia": materia,
-                    "grupo": grupo,
-                    "salon": salon,
-                    "dia": dia,
-                    "hora_inicio": hora,
-                    "hora_fin": _sumar_hora(hora),
-                    "bloque": _hora_a_bloque(hora),
-                })
-                horas_asignadas += 1
-
-        total_horas = len(asignaciones_finales)
-
-        if total_horas > mejor_total_horas:
-            mejor_total_horas = total_horas
-            mejor_resultado = list(asignaciones_finales)
-            if mejor_total_horas == total_esperado:
-                break
-
-    # Contar no cubiertas del mejor resultado
-    horas_por_par = defaultdict(int)
-    for a in mejor_resultado:
-        horas_por_par[(a["grupo"], a["materia"])] += 1
-
-    no_cubiertas = []
-    for (gn, mn), hs_esperadas in sorted(esperado.items()):
-        asignadas = horas_por_par.get((gn, mn), 0)
-        if asignadas < hs_esperadas:
-            no_cubiertas.append({
-                "grupo": gn,
-                "materia": mn,
-                "horas_asignadas": asignadas,
-                "horas_faltantes": hs_esperadas - asignadas,
-            })
-
-    mensajes = []
-    if no_cubiertas:
-        mensajes.append(
-            f"{len(no_cubiertas)} par(es) de grupo-materia no se completaron con las horas solicitadas."
-        )
-    if not mejor_resultado:
-        mensajes.append(
-            "No se pudo generar ninguna asignación. Verifique maestros, salones y disponibilidad."
-        )
-
-    return {
-        "asignaciones": mejor_resultado,
-        "total": len(mejor_resultado),
-        "no_cubiertas": no_cubiertas,
-        "total_no_cubiertas": len(no_cubiertas),
-        "mensajes": mensajes,
-    }
+HORA_ENTRADA_JEFE = 7
+HORA_SALIDA_JEFE = 14
+BLOQUES_HORA = [f"{h:02d}:00" for h in range(HORA_ENTRADA_JEFE, HORA_SALIDA_JEFE)]
 
 
 def _cargar_materias() -> list:
@@ -687,7 +531,7 @@ def jefe_generar():
             profesores_unicos.append({
                 "nombre": a["maestro"],
                 "materia": a["materia"],
-                "disponibilidad": {"entrada": "08:00", "salida": "16:00"},
+                "disponibilidad": {"entrada": "07:00", "salida": "14:00"},
             })
 
     disponibilidades_jefe = [
@@ -715,6 +559,7 @@ def jefe_generar():
 
         # Hechos dinámicos de paridad de ciclo, asignación exacta de maestro y horas por par
         prolog.assertz(f"ciclo_actual({ciclo})")
+        prolog.assertz(f"limite_horario({HORA_ENTRADA_JEFE}, {HORA_SALIDA_JEFE})")
         seen_materias = set()
         for m in materias_semestre:
             clave = (m["nombre"], m["semestre"])

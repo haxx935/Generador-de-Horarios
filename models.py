@@ -1,4 +1,4 @@
-from typing import List, Dict
+from typing import List
 
 from prolog_manager import atom
 
@@ -45,12 +45,6 @@ class Grupo:
         self.alumnos = alumnos
         self.materia = materia
 
-    def to_prolog_hechos(self) -> List[str]:
-        return [
-            f"grupo({atom(self.nombre)}, {self.alumnos})",
-            f"grupo_materia({atom(self.nombre)}, {atom(self.materia)})"
-        ]
-
 
 class Requerimiento:
     def __init__(self, materia: str, equipo: str):
@@ -67,16 +61,3 @@ class Clase:
         self.salon = salon
         self.dia = dia
         self.hora = hora
-
-    def slot_key(self):
-        return (self.grupo, self.dia, self.hora)
-
-    def to_prolog_solution(self) -> Dict:
-        return {
-            'Prof': self.profesor,
-            'Materia': self.materia,
-            'Grupo': self.grupo,
-            'Salon': self.salon,
-            'Dia': self.dia,
-            'Hora': self.hora
-        }

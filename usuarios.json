@@ -11,46 +11,17 @@
       "contrasena_hash": "2091989ad2bfb852e8b23a3830a54c39e7629e3a18c84235b10dcad9f7033aa3"
     },
     {
-      "id": "maestro-001",
-      "usuario": "m_matematicas",
-      "nombre": "Prof. Matemáticas",
-      "rol": "maestro",
-      "activo": true,
-      "materias": [],
-      "salt": "5a2a3ac6643e53cfd5332f403aa0ed79",
-      "contrasena_hash": "be8288a770b568aba321c64e24059741c5e1c72b4f63c10a1f37dc9649de0887"
-    },
-    {
-      "id": "maestro-002",
-      "usuario": "m_calculo2",
-      "nombre": "Prof. Cálculo II",
-      "rol": "maestro",
-      "activo": true,
-      "materias": [],
-      "salt": "b2e3f4a5c6d7e8f9a0b1c2d3e4f5a6b7",
-      "contrasena_hash": "e7842907041c3c18280915247886967b00013d98b6dbd9360202861cdd11c34a"
-    },
-    {
-      "id": "maestro-003",
-      "usuario": "m_programacion1",
-      "nombre": "Prof. Programación I",
-      "rol": "maestro",
-      "activo": true,
-      "materias": [],
-      "salt": "c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8",
-      "contrasena_hash": "be8288a770b568aba321c64e24059741c5e1c72b4f63c10a1f37dc9649de0887"
-    },
-    {
       "id": "maestro-004",
       "usuario": "m_programacion2",
       "nombre": "Prof. Programación II",
       "rol": "maestro",
       "activo": true,
       "materias": [
-        "SISTEMAS OPERATIVOS"
+        "SISTEMAS OPERATIVOS",
+        "GRAFICACION"
       ],
-      "salt": "d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9",
-      "contrasena_hash": "e7842907041c3c18280915247886967b00013d98b6dbd9360202861cdd11c34a"
+      "salt": "92bbc2c27b21b8e43a6a685f51d9ff9f",
+      "contrasena_hash": "728a197e58931a5b464207556992f4bb1cf41cb22f9c1647f64f12a23ca849ed"
     },
     {
       "id": "maestro-005",
@@ -61,8 +32,8 @@
       "materias": [
         "TALLER DE BASE DE DATOS"
       ],
-      "salt": "e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0",
-      "contrasena_hash": "be8288a770b568aba321c64e24059741c5e1c72b4f63c10a1f37dc9649de0887"
+      "salt": "34ed2413e86a524d8b5a970e7d50ec9d",
+      "contrasena_hash": "05f79a479fce28e8a1e9d3085f88d0cbc0356818995ce59e823270d8f543fc6c"
     },
     {
       "id": "maestro-006",
@@ -73,18 +44,8 @@
       "materias": [
         "FUND. DE TELECOM."
       ],
-      "salt": "f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1",
-      "contrasena_hash": "e7842907041c3c18280915247886967b00013d98b6dbd9360202861cdd11c34a"
-    },
-    {
-      "id": "maestro-007",
-      "usuario": "m_etica",
-      "nombre": "Prof. Humanidades",
-      "rol": "maestro",
-      "activo": true,
-      "materias": [],
-      "salt": "a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2",
-      "contrasena_hash": "be8288a770b568aba321c64e24059741c5e1c72b4f63c10a1f37dc9649de0887"
+      "salt": "15a7814cd1620580f8f397e3bfc20b5a",
+      "contrasena_hash": "d8cfbdd71fa2f19e3564681b248a3a67e5604c8c81ff1812612f7c6d3b48293b"
     },
     {
       "id": "maestro-008",
@@ -94,21 +55,10 @@
       "activo": true,
       "materias": [
         "LENGUAJES Y AUTOMATAS I",
-        "GRAFICACION",
         "PROG. LOGICA Y FUNCIONAL"
       ],
-      "salt": "b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3",
-      "contrasena_hash": "e7842907041c3c18280915247886967b00013d98b6dbd9360202861cdd11c34a"
-    },
-    {
-      "id": "maestro-009",
-      "usuario": "m_investigacion",
-      "nombre": "Prof. Investigación",
-      "rol": "maestro",
-      "activo": true,
-      "materias": [],
-      "salt": "c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4",
-      "contrasena_hash": "be8288a770b568aba321c64e24059741c5e1c72b4f63c10a1f37dc9649de0887"
+      "salt": "c6b139db0f6470408bdd3e19a2003dd2",
+      "contrasena_hash": "f80822923249a7e85bcba8d085fb37a229933bb4a4f20743b8af2a17f0425ec3"
     },
     {
       "id": "maestro-010",
@@ -119,52 +69,8 @@
       "materias": [
         "FUND. DE ING. DE SOFTWARE"
       ],
-      "salt": "d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5",
-      "contrasena_hash": "e7842907041c3c18280915247886967b00013d98b6dbd9360202861cdd11c34a"
-    },
-    {
-      "id": "maestro-011",
-      "usuario": "m_apoyo",
-      "nombre": "Prof. Apoyo",
-      "rol": "maestro",
-      "activo": true,
-      "materias": [],
-      "salt": "e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6",
-      "contrasena_hash": "be8288a770b568aba321c64e24059741c5e1c72b4f63c10a1f37dc9649de0887"
-    },
-    {
-      "id": "maestro-012",
-      "usuario": "m_matematicas2",
-      "nombre": "Prof. Matemáticas II",
-      "rol": "maestro",
-      "activo": true,
-      "materias": [],
-      "salt": "f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7",
-      "contrasena_hash": "e7842907041c3c18280915247886967b00013d98b6dbd9360202861cdd11c34a"
-    },
-    {
-      "id": "maestro-013",
-      "usuario": "m_sistemas2",
-      "nombre": "Prof. Sistemas II",
-      "rol": "maestro",
-      "activo": true,
-      "materias": [
-        "SISTEMAS OPERATIVOS"
-      ],
-      "salt": "a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8",
-      "contrasena_hash": "be8288a770b568aba321c64e24059741c5e1c72b4f63c10a1f37dc9649de0887"
-    },
-    {
-      "id": "maestro-014",
-      "usuario": "m_redes2",
-      "nombre": "Prof. Redes II",
-      "rol": "maestro",
-      "activo": true,
-      "materias": [
-        "FUND. DE TELECOM."
-      ],
-      "salt": "b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9",
-      "contrasena_hash": "e7842907041c3c18280915247886967b00013d98b6dbd9360202861cdd11c34a"
+      "salt": "89c50346eb5dd95cd932293e7d090dcf",
+      "contrasena_hash": "e0d11fae3a9ef560d8c546360f641b9b8a58edab58c7ea994a8bca0cc51dfd54"
     },
     {
       "id": "alumno-001",
@@ -198,6 +104,39 @@
       ],
       "salt": "8439b46ad0b55a2df257e653efada019",
       "contrasena_hash": "28a40d6a6490431d7f6f08ed507c30c00ff5b02df21db4286880452c81a8e25d"
+    },
+    {
+      "id": "alumno-002",
+      "usuario": "alumno_5b",
+      "nombre": "María García",
+      "rol": "alumno",
+      "activo": true,
+      "semestre": 5,
+      "grupo": "IS-5B",
+      "materias_aprobadas": [
+        "CALCULO VECTORIAL",
+        "ESTRUCTURA DE DATOS",
+        "FISICA GENERAL"
+      ],
+      "kardex": [
+        {
+          "materia": "CALCULO VECTORIAL",
+          "calificacion": 9,
+          "semestre": 3
+        },
+        {
+          "materia": "ESTRUCTURA DE DATOS",
+          "calificacion": 9,
+          "semestre": 3
+        },
+        {
+          "materia": "FISICA GENERAL",
+          "calificacion": 8,
+          "semestre": 3
+        }
+      ],
+      "salt": "594467b67d161fcb06a9cb7f7a1295af",
+      "contrasena_hash": "2511aa015af6e45fdfb3148b9531f92d5cf50669cbfac1c42fc61e2202a731da"
     }
   ]
 }

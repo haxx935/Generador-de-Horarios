@@ -186,8 +186,3 @@ class AuthService:
                     f"retractall(sesion_activa({atom(token)}, _, _))"
                 )
             )
-
-    def obtener_usuario_por_id(self, identificador: str) -> Optional[Dict]:
-        """Perfil público de un usuario por id (para filtrar vistas)."""
-        usuario = buscar_por_id(self.usuarios, identificador)
-        return datos_publicos(usuario) if usuario else None
