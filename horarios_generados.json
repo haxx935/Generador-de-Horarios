@@ -1,12 +1,32 @@
 {
   "ciclo_activo": "impar",
-  "generado_en": "2026-12-06T20:36:24.266091+00:00",
+  "generado_en": "2026-12-07T14:42:19.237058+00:00",
   "generado_por": "Lic. Ana Torres",
   "generado_por_id": "jefe-001",
   "total_asignaciones": 56,
   "asignaciones": [
     {
       "bloque": "12-13",
+      "dia": "viernes",
+      "grupo": "IS-5B",
+      "hora_fin": "13:00",
+      "hora_inicio": "12:00",
+      "maestro": "Prof. Software",
+      "materia": "FUND. DE ING. DE SOFTWARE",
+      "salon": "Lab 201"
+    },
+    {
+      "bloque": "11-12",
+      "dia": "viernes",
+      "grupo": "IS-5B",
+      "hora_fin": "12:00",
+      "hora_inicio": "11:00",
+      "maestro": "Prof. Software",
+      "materia": "FUND. DE ING. DE SOFTWARE",
+      "salon": "Lab 201"
+    },
+    {
+      "bloque": "12-13",
       "dia": "martes",
       "grupo": "IS-5B",
       "hora_fin": "13:00",
@@ -23,46 +43,6 @@
       "hora_inicio": "11:00",
       "maestro": "Prof. Software",
       "materia": "FUND. DE ING. DE SOFTWARE",
-      "salon": "Lab 202"
-    },
-    {
-      "bloque": "12-13",
-      "dia": "lunes",
-      "grupo": "IS-5B",
-      "hora_fin": "13:00",
-      "hora_inicio": "12:00",
-      "maestro": "Prof. Software",
-      "materia": "FUND. DE ING. DE SOFTWARE",
-      "salon": "Lab 202"
-    },
-    {
-      "bloque": "11-12",
-      "dia": "lunes",
-      "grupo": "IS-5B",
-      "hora_fin": "12:00",
-      "hora_inicio": "11:00",
-      "maestro": "Prof. Software",
-      "materia": "FUND. DE ING. DE SOFTWARE",
-      "salon": "Lab 202"
-    },
-    {
-      "bloque": "12-13",
-      "dia": "jueves",
-      "grupo": "IS-5B",
-      "hora_fin": "13:00",
-      "hora_inicio": "12:00",
-      "maestro": "Prof. Bases de Datos",
-      "materia": "TALLER DE BASE DE DATOS",
-      "salon": "Lab 202"
-    },
-    {
-      "bloque": "11-12",
-      "dia": "jueves",
-      "grupo": "IS-5B",
-      "hora_fin": "12:00",
-      "hora_inicio": "11:00",
-      "maestro": "Prof. Bases de Datos",
-      "materia": "TALLER DE BASE DE DATOS",
       "salon": "Lab 202"
     },
     {
@@ -86,6 +66,26 @@
       "salon": "Lab 202"
     },
     {
+      "bloque": "12-13",
+      "dia": "lunes",
+      "grupo": "IS-5B",
+      "hora_fin": "13:00",
+      "hora_inicio": "12:00",
+      "maestro": "Prof. Bases de Datos",
+      "materia": "TALLER DE BASE DE DATOS",
+      "salon": "Lab 202"
+    },
+    {
+      "bloque": "11-12",
+      "dia": "lunes",
+      "grupo": "IS-5B",
+      "hora_fin": "12:00",
+      "hora_inicio": "11:00",
+      "maestro": "Prof. Bases de Datos",
+      "materia": "TALLER DE BASE DE DATOS",
+      "salon": "Lab 202"
+    },
+    {
       "bloque": "08-09",
       "dia": "viernes",
       "grupo": "IS-5B",
@@ -171,8 +171,8 @@
       "grupo": "IS-5A",
       "hora_fin": "13:00",
       "hora_inicio": "12:00",
-      "maestro": "Prof. Bases de Datos",
-      "materia": "TALLER DE BASE DE DATOS",
+      "maestro": "Prof. Redes",
+      "materia": "FUND. DE TELECOM.",
       "salon": "Lab 201"
     },
     {
@@ -181,8 +181,8 @@
       "grupo": "IS-5A",
       "hora_fin": "12:00",
       "hora_inicio": "11:00",
-      "maestro": "Prof. Bases de Datos",
-      "materia": "TALLER DE BASE DE DATOS",
+      "maestro": "Prof. Redes",
+      "materia": "FUND. DE TELECOM.",
       "salon": "Lab 201"
     },
     {
@@ -191,8 +191,8 @@
       "grupo": "IS-5A",
       "hora_fin": "13:00",
       "hora_inicio": "12:00",
-      "maestro": "Prof. Bases de Datos",
-      "materia": "TALLER DE BASE DE DATOS",
+      "maestro": "Prof. Redes",
+      "materia": "FUND. DE TELECOM.",
       "salon": "Lab 201"
     },
     {
@@ -201,348 +201,348 @@
       "grupo": "IS-5A",
       "hora_fin": "12:00",
       "hora_inicio": "11:00",
-      "maestro": "Prof. Bases de Datos",
+      "maestro": "Prof. Redes",
+      "materia": "FUND. DE TELECOM.",
+      "salon": "Lab 201"
+    },
+    {
+      "bloque": "08-09",
+      "dia": "miercoles",
+      "grupo": "IS-5B",
+      "hora_fin": "09:00",
+      "hora_inicio": "08:00",
+      "maestro": "Prof. Programación II",
+      "materia": "SISTEMAS OPERATIVOS",
+      "salon": "Lab 202"
+    },
+    {
+      "bloque": "07-08",
+      "dia": "miercoles",
+      "grupo": "IS-5B",
+      "hora_fin": "08:00",
+      "hora_inicio": "07:00",
+      "maestro": "Prof. Programación II",
+      "materia": "SISTEMAS OPERATIVOS",
+      "salon": "Lab 202"
+    },
+    {
+      "bloque": "10-11",
+      "dia": "lunes",
+      "grupo": "IS-5B",
+      "hora_fin": "11:00",
+      "hora_inicio": "10:00",
+      "maestro": "Prof. Programación II",
+      "materia": "SISTEMAS OPERATIVOS",
+      "salon": "Lab 202"
+    },
+    {
+      "bloque": "09-10",
+      "dia": "lunes",
+      "grupo": "IS-5B",
+      "hora_fin": "10:00",
+      "hora_inicio": "09:00",
+      "maestro": "Prof. Programación II",
+      "materia": "SISTEMAS OPERATIVOS",
+      "salon": "Lab 202"
+    },
+    {
+      "bloque": "08-09",
+      "dia": "martes",
+      "grupo": "IS-5B",
+      "hora_fin": "09:00",
+      "hora_inicio": "08:00",
+      "maestro": "Prof. Programación II",
+      "materia": "GRAFICACION",
+      "salon": "Lab 202"
+    },
+    {
+      "bloque": "07-08",
+      "dia": "martes",
+      "grupo": "IS-5B",
+      "hora_fin": "08:00",
+      "hora_inicio": "07:00",
+      "maestro": "Prof. Programación II",
+      "materia": "GRAFICACION",
+      "salon": "Lab 202"
+    },
+    {
+      "bloque": "08-09",
+      "dia": "lunes",
+      "grupo": "IS-5B",
+      "hora_fin": "09:00",
+      "hora_inicio": "08:00",
+      "maestro": "Prof. Programación II",
+      "materia": "GRAFICACION",
+      "salon": "Lab 202"
+    },
+    {
+      "bloque": "07-08",
+      "dia": "lunes",
+      "grupo": "IS-5B",
+      "hora_fin": "08:00",
+      "hora_inicio": "07:00",
+      "maestro": "Prof. Programación II",
+      "materia": "GRAFICACION",
+      "salon": "Lab 202"
+    },
+    {
+      "bloque": "10-11",
+      "dia": "viernes",
+      "grupo": "IS-5A",
+      "hora_fin": "11:00",
+      "hora_inicio": "10:00",
+      "maestro": "Prof. Programación II",
+      "materia": "SISTEMAS OPERATIVOS",
+      "salon": "Lab 202"
+    },
+    {
+      "bloque": "09-10",
+      "dia": "viernes",
+      "grupo": "IS-5A",
+      "hora_fin": "10:00",
+      "hora_inicio": "09:00",
+      "maestro": "Prof. Programación II",
+      "materia": "SISTEMAS OPERATIVOS",
+      "salon": "Lab 202"
+    },
+    {
+      "bloque": "10-11",
+      "dia": "jueves",
+      "grupo": "IS-5A",
+      "hora_fin": "11:00",
+      "hora_inicio": "10:00",
+      "maestro": "Prof. Programación II",
+      "materia": "SISTEMAS OPERATIVOS",
+      "salon": "Lab 202"
+    },
+    {
+      "bloque": "09-10",
+      "dia": "jueves",
+      "grupo": "IS-5A",
+      "hora_fin": "10:00",
+      "hora_inicio": "09:00",
+      "maestro": "Prof. Programación II",
+      "materia": "SISTEMAS OPERATIVOS",
+      "salon": "Lab 202"
+    },
+    {
+      "bloque": "10-11",
+      "dia": "miercoles",
+      "grupo": "IS-5A",
+      "hora_fin": "11:00",
+      "hora_inicio": "10:00",
+      "maestro": "Prof. Programación II",
+      "materia": "GRAFICACION",
+      "salon": "Lab 202"
+    },
+    {
+      "bloque": "09-10",
+      "dia": "miercoles",
+      "grupo": "IS-5A",
+      "hora_fin": "10:00",
+      "hora_inicio": "09:00",
+      "maestro": "Prof. Programación II",
+      "materia": "GRAFICACION",
+      "salon": "Lab 202"
+    },
+    {
+      "bloque": "10-11",
+      "dia": "martes",
+      "grupo": "IS-5A",
+      "hora_fin": "11:00",
+      "hora_inicio": "10:00",
+      "maestro": "Prof. Programación II",
+      "materia": "GRAFICACION",
+      "salon": "Lab 202"
+    },
+    {
+      "bloque": "09-10",
+      "dia": "martes",
+      "grupo": "IS-5A",
+      "hora_fin": "10:00",
+      "hora_inicio": "09:00",
+      "maestro": "Prof. Programación II",
+      "materia": "GRAFICACION",
+      "salon": "Lab 202"
+    },
+    {
+      "bloque": "10-11",
+      "dia": "viernes",
+      "grupo": "IS-5B",
+      "hora_fin": "11:00",
+      "hora_inicio": "10:00",
+      "maestro": "Prof. IA",
+      "materia": "PROG. LOGICA Y FUNCIONAL",
+      "salon": "Lab 201"
+    },
+    {
+      "bloque": "09-10",
+      "dia": "viernes",
+      "grupo": "IS-5B",
+      "hora_fin": "10:00",
+      "hora_inicio": "09:00",
+      "maestro": "Prof. IA",
+      "materia": "PROG. LOGICA Y FUNCIONAL",
+      "salon": "Lab 201"
+    },
+    {
+      "bloque": "10-11",
+      "dia": "jueves",
+      "grupo": "IS-5B",
+      "hora_fin": "11:00",
+      "hora_inicio": "10:00",
+      "maestro": "Prof. IA",
+      "materia": "PROG. LOGICA Y FUNCIONAL",
+      "salon": "Lab 201"
+    },
+    {
+      "bloque": "09-10",
+      "dia": "jueves",
+      "grupo": "IS-5B",
+      "hora_fin": "10:00",
+      "hora_inicio": "09:00",
+      "maestro": "Prof. IA",
+      "materia": "PROG. LOGICA Y FUNCIONAL",
+      "salon": "Lab 201"
+    },
+    {
+      "bloque": "10-11",
+      "dia": "miercoles",
+      "grupo": "IS-5B",
+      "hora_fin": "11:00",
+      "hora_inicio": "10:00",
+      "maestro": "Prof. IA",
+      "materia": "LENGUAJES Y AUTOMATAS I",
+      "salon": "Lab 201"
+    },
+    {
+      "bloque": "09-10",
+      "dia": "miercoles",
+      "grupo": "IS-5B",
+      "hora_fin": "10:00",
+      "hora_inicio": "09:00",
+      "maestro": "Prof. IA",
+      "materia": "LENGUAJES Y AUTOMATAS I",
+      "salon": "Lab 201"
+    },
+    {
+      "bloque": "10-11",
+      "dia": "martes",
+      "grupo": "IS-5B",
+      "hora_fin": "11:00",
+      "hora_inicio": "10:00",
+      "maestro": "Prof. IA",
+      "materia": "LENGUAJES Y AUTOMATAS I",
+      "salon": "Lab 201"
+    },
+    {
+      "bloque": "09-10",
+      "dia": "martes",
+      "grupo": "IS-5B",
+      "hora_fin": "10:00",
+      "hora_inicio": "09:00",
+      "maestro": "Prof. IA",
+      "materia": "LENGUAJES Y AUTOMATAS I",
+      "salon": "Lab 201"
+    },
+    {
+      "bloque": "10-11",
+      "dia": "lunes",
+      "grupo": "IS-5A",
+      "hora_fin": "11:00",
+      "hora_inicio": "10:00",
+      "maestro": "Prof. IA",
+      "materia": "PROG. LOGICA Y FUNCIONAL",
+      "salon": "Lab 201"
+    },
+    {
+      "bloque": "09-10",
+      "dia": "lunes",
+      "grupo": "IS-5A",
+      "hora_fin": "10:00",
+      "hora_inicio": "09:00",
+      "maestro": "Prof. IA",
+      "materia": "PROG. LOGICA Y FUNCIONAL",
+      "salon": "Lab 201"
+    },
+    {
+      "bloque": "08-09",
+      "dia": "viernes",
+      "grupo": "IS-5A",
+      "hora_fin": "09:00",
+      "hora_inicio": "08:00",
+      "maestro": "Prof. IA",
+      "materia": "PROG. LOGICA Y FUNCIONAL",
+      "salon": "Lab 201"
+    },
+    {
+      "bloque": "07-08",
+      "dia": "viernes",
+      "grupo": "IS-5A",
+      "hora_fin": "08:00",
+      "hora_inicio": "07:00",
+      "maestro": "Prof. IA",
+      "materia": "PROG. LOGICA Y FUNCIONAL",
+      "salon": "Lab 201"
+    },
+    {
+      "bloque": "08-09",
+      "dia": "jueves",
+      "grupo": "IS-5A",
+      "hora_fin": "09:00",
+      "hora_inicio": "08:00",
+      "maestro": "Prof. IA",
+      "materia": "LENGUAJES Y AUTOMATAS I",
+      "salon": "Lab 201"
+    },
+    {
+      "bloque": "07-08",
+      "dia": "jueves",
+      "grupo": "IS-5A",
+      "hora_fin": "08:00",
+      "hora_inicio": "07:00",
+      "maestro": "Prof. IA",
+      "materia": "LENGUAJES Y AUTOMATAS I",
+      "salon": "Lab 201"
+    },
+    {
+      "bloque": "08-09",
+      "dia": "miercoles",
+      "grupo": "IS-5A",
+      "hora_fin": "09:00",
+      "hora_inicio": "08:00",
+      "maestro": "Prof. IA",
+      "materia": "LENGUAJES Y AUTOMATAS I",
+      "salon": "Lab 201"
+    },
+    {
+      "bloque": "07-08",
+      "dia": "miercoles",
+      "grupo": "IS-5A",
+      "hora_fin": "08:00",
+      "hora_inicio": "07:00",
+      "maestro": "Prof. IA",
+      "materia": "LENGUAJES Y AUTOMATAS I",
+      "salon": "Lab 201"
+    },
+    {
+      "bloque": "08-09",
+      "dia": "martes",
+      "grupo": "IS-5A",
+      "hora_fin": "09:00",
+      "hora_inicio": "08:00",
+      "maestro": "Prof. IA",
       "materia": "TALLER DE BASE DE DATOS",
       "salon": "Lab 201"
     },
     {
-      "bloque": "10-11",
-      "dia": "viernes",
-      "grupo": "IS-5A",
-      "hora_fin": "11:00",
-      "hora_inicio": "10:00",
-      "maestro": "Prof. Redes",
-      "materia": "FUND. DE TELECOM.",
-      "salon": "Lab 202"
-    },
-    {
-      "bloque": "09-10",
-      "dia": "viernes",
-      "grupo": "IS-5A",
-      "hora_fin": "10:00",
-      "hora_inicio": "09:00",
-      "maestro": "Prof. Redes",
-      "materia": "FUND. DE TELECOM.",
-      "salon": "Lab 202"
-    },
-    {
-      "bloque": "10-11",
-      "dia": "jueves",
-      "grupo": "IS-5A",
-      "hora_fin": "11:00",
-      "hora_inicio": "10:00",
-      "maestro": "Prof. Redes",
-      "materia": "FUND. DE TELECOM.",
-      "salon": "Lab 202"
-    },
-    {
-      "bloque": "09-10",
-      "dia": "jueves",
-      "grupo": "IS-5A",
-      "hora_fin": "10:00",
-      "hora_inicio": "09:00",
-      "maestro": "Prof. Redes",
-      "materia": "FUND. DE TELECOM.",
-      "salon": "Lab 202"
-    },
-    {
-      "bloque": "08-09",
-      "dia": "miercoles",
-      "grupo": "IS-5B",
-      "hora_fin": "09:00",
-      "hora_inicio": "08:00",
-      "maestro": "Prof. IA",
-      "materia": "PROG. LOGICA Y FUNCIONAL",
-      "salon": "Lab 202"
-    },
-    {
-      "bloque": "07-08",
-      "dia": "miercoles",
-      "grupo": "IS-5B",
-      "hora_fin": "08:00",
-      "hora_inicio": "07:00",
-      "maestro": "Prof. IA",
-      "materia": "PROG. LOGICA Y FUNCIONAL",
-      "salon": "Lab 202"
-    },
-    {
-      "bloque": "08-09",
-      "dia": "martes",
-      "grupo": "IS-5B",
-      "hora_fin": "09:00",
-      "hora_inicio": "08:00",
-      "maestro": "Prof. IA",
-      "materia": "PROG. LOGICA Y FUNCIONAL",
-      "salon": "Lab 202"
-    },
-    {
-      "bloque": "07-08",
-      "dia": "martes",
-      "grupo": "IS-5B",
-      "hora_fin": "08:00",
-      "hora_inicio": "07:00",
-      "maestro": "Prof. IA",
-      "materia": "PROG. LOGICA Y FUNCIONAL",
-      "salon": "Lab 202"
-    },
-    {
-      "bloque": "08-09",
-      "dia": "lunes",
-      "grupo": "IS-5B",
-      "hora_fin": "09:00",
-      "hora_inicio": "08:00",
-      "maestro": "Prof. IA",
-      "materia": "LENGUAJES Y AUTOMATAS I",
-      "salon": "Lab 202"
-    },
-    {
-      "bloque": "07-08",
-      "dia": "lunes",
-      "grupo": "IS-5B",
-      "hora_fin": "08:00",
-      "hora_inicio": "07:00",
-      "maestro": "Prof. IA",
-      "materia": "LENGUAJES Y AUTOMATAS I",
-      "salon": "Lab 202"
-    },
-    {
-      "bloque": "10-11",
-      "dia": "viernes",
-      "grupo": "IS-5B",
-      "hora_fin": "11:00",
-      "hora_inicio": "10:00",
-      "maestro": "Prof. IA",
-      "materia": "LENGUAJES Y AUTOMATAS I",
-      "salon": "Lab 201"
-    },
-    {
-      "bloque": "09-10",
-      "dia": "viernes",
-      "grupo": "IS-5B",
-      "hora_fin": "10:00",
-      "hora_inicio": "09:00",
-      "maestro": "Prof. IA",
-      "materia": "LENGUAJES Y AUTOMATAS I",
-      "salon": "Lab 201"
-    },
-    {
-      "bloque": "10-11",
-      "dia": "jueves",
-      "grupo": "IS-5B",
-      "hora_fin": "11:00",
-      "hora_inicio": "10:00",
-      "maestro": "Prof. Programación II",
-      "materia": "SISTEMAS OPERATIVOS",
-      "salon": "Lab 201"
-    },
-    {
-      "bloque": "09-10",
-      "dia": "jueves",
-      "grupo": "IS-5B",
-      "hora_fin": "10:00",
-      "hora_inicio": "09:00",
-      "maestro": "Prof. Programación II",
-      "materia": "SISTEMAS OPERATIVOS",
-      "salon": "Lab 201"
-    },
-    {
-      "bloque": "10-11",
-      "dia": "miercoles",
-      "grupo": "IS-5B",
-      "hora_fin": "11:00",
-      "hora_inicio": "10:00",
-      "maestro": "Prof. Programación II",
-      "materia": "SISTEMAS OPERATIVOS",
-      "salon": "Lab 202"
-    },
-    {
-      "bloque": "09-10",
-      "dia": "miercoles",
-      "grupo": "IS-5B",
-      "hora_fin": "10:00",
-      "hora_inicio": "09:00",
-      "maestro": "Prof. Programación II",
-      "materia": "SISTEMAS OPERATIVOS",
-      "salon": "Lab 202"
-    },
-    {
-      "bloque": "10-11",
-      "dia": "martes",
-      "grupo": "IS-5B",
-      "hora_fin": "11:00",
-      "hora_inicio": "10:00",
-      "maestro": "Prof. Programación II",
-      "materia": "GRAFICACION",
-      "salon": "Lab 202"
-    },
-    {
-      "bloque": "09-10",
-      "dia": "martes",
-      "grupo": "IS-5B",
-      "hora_fin": "10:00",
-      "hora_inicio": "09:00",
-      "maestro": "Prof. Programación II",
-      "materia": "GRAFICACION",
-      "salon": "Lab 202"
-    },
-    {
-      "bloque": "10-11",
-      "dia": "lunes",
-      "grupo": "IS-5B",
-      "hora_fin": "11:00",
-      "hora_inicio": "10:00",
-      "maestro": "Prof. Programación II",
-      "materia": "GRAFICACION",
-      "salon": "Lab 202"
-    },
-    {
-      "bloque": "09-10",
-      "dia": "lunes",
-      "grupo": "IS-5B",
-      "hora_fin": "10:00",
-      "hora_inicio": "09:00",
-      "maestro": "Prof. Programación II",
-      "materia": "GRAFICACION",
-      "salon": "Lab 202"
-    },
-    {
-      "bloque": "10-11",
-      "dia": "miercoles",
-      "grupo": "IS-5A",
-      "hora_fin": "11:00",
-      "hora_inicio": "10:00",
-      "maestro": "Prof. IA",
-      "materia": "PROG. LOGICA Y FUNCIONAL",
-      "salon": "Lab 201"
-    },
-    {
-      "bloque": "09-10",
-      "dia": "miercoles",
-      "grupo": "IS-5A",
-      "hora_fin": "10:00",
-      "hora_inicio": "09:00",
-      "maestro": "Prof. IA",
-      "materia": "PROG. LOGICA Y FUNCIONAL",
-      "salon": "Lab 201"
-    },
-    {
-      "bloque": "10-11",
-      "dia": "martes",
-      "grupo": "IS-5A",
-      "hora_fin": "11:00",
-      "hora_inicio": "10:00",
-      "maestro": "Prof. IA",
-      "materia": "PROG. LOGICA Y FUNCIONAL",
-      "salon": "Lab 201"
-    },
-    {
-      "bloque": "09-10",
-      "dia": "martes",
-      "grupo": "IS-5A",
-      "hora_fin": "10:00",
-      "hora_inicio": "09:00",
-      "maestro": "Prof. IA",
-      "materia": "PROG. LOGICA Y FUNCIONAL",
-      "salon": "Lab 201"
-    },
-    {
-      "bloque": "10-11",
-      "dia": "lunes",
-      "grupo": "IS-5A",
-      "hora_fin": "11:00",
-      "hora_inicio": "10:00",
-      "maestro": "Prof. IA",
-      "materia": "LENGUAJES Y AUTOMATAS I",
-      "salon": "Lab 201"
-    },
-    {
-      "bloque": "09-10",
-      "dia": "lunes",
-      "grupo": "IS-5A",
-      "hora_fin": "10:00",
-      "hora_inicio": "09:00",
-      "maestro": "Prof. IA",
-      "materia": "LENGUAJES Y AUTOMATAS I",
-      "salon": "Lab 201"
-    },
-    {
-      "bloque": "08-09",
-      "dia": "viernes",
-      "grupo": "IS-5A",
-      "hora_fin": "09:00",
-      "hora_inicio": "08:00",
-      "maestro": "Prof. IA",
-      "materia": "LENGUAJES Y AUTOMATAS I",
-      "salon": "Lab 201"
-    },
-    {
-      "bloque": "07-08",
-      "dia": "viernes",
-      "grupo": "IS-5A",
-      "hora_fin": "08:00",
-      "hora_inicio": "07:00",
-      "maestro": "Prof. IA",
-      "materia": "LENGUAJES Y AUTOMATAS I",
-      "salon": "Lab 201"
-    },
-    {
-      "bloque": "08-09",
-      "dia": "jueves",
-      "grupo": "IS-5A",
-      "hora_fin": "09:00",
-      "hora_inicio": "08:00",
-      "maestro": "Prof. Programación II",
-      "materia": "SISTEMAS OPERATIVOS",
-      "salon": "Lab 201"
-    },
-    {
-      "bloque": "07-08",
-      "dia": "jueves",
-      "grupo": "IS-5A",
-      "hora_fin": "08:00",
-      "hora_inicio": "07:00",
-      "maestro": "Prof. Programación II",
-      "materia": "SISTEMAS OPERATIVOS",
-      "salon": "Lab 201"
-    },
-    {
-      "bloque": "08-09",
-      "dia": "miercoles",
-      "grupo": "IS-5A",
-      "hora_fin": "09:00",
-      "hora_inicio": "08:00",
-      "maestro": "Prof. Programación II",
-      "materia": "SISTEMAS OPERATIVOS",
-      "salon": "Lab 201"
-    },
-    {
-      "bloque": "07-08",
-      "dia": "miercoles",
-      "grupo": "IS-5A",
-      "hora_fin": "08:00",
-      "hora_inicio": "07:00",
-      "maestro": "Prof. Programación II",
-      "materia": "SISTEMAS OPERATIVOS",
-      "salon": "Lab 201"
-    },
-    {
-      "bloque": "08-09",
-      "dia": "martes",
-      "grupo": "IS-5A",
-      "hora_fin": "09:00",
-      "hora_inicio": "08:00",
-      "maestro": "Prof. Programación II",
-      "materia": "GRAFICACION",
-      "salon": "Lab 201"
-    },
-    {
       "bloque": "07-08",
       "dia": "martes",
       "grupo": "IS-5A",
       "hora_fin": "08:00",
       "hora_inicio": "07:00",
-      "maestro": "Prof. Programación II",
-      "materia": "GRAFICACION",
+      "maestro": "Prof. IA",
+      "materia": "TALLER DE BASE DE DATOS",
       "salon": "Lab 201"
     },
     {
@@ -551,8 +551,8 @@
       "grupo": "IS-5A",
       "hora_fin": "09:00",
       "hora_inicio": "08:00",
-      "maestro": "Prof. Programación II",
-      "materia": "GRAFICACION",
+      "maestro": "Prof. IA",
+      "materia": "TALLER DE BASE DE DATOS",
       "salon": "Lab 201"
     },
     {
@@ -561,8 +561,8 @@
       "grupo": "IS-5A",
       "hora_fin": "08:00",
       "hora_inicio": "07:00",
-      "maestro": "Prof. Programación II",
-      "materia": "GRAFICACION",
+      "maestro": "Prof. IA",
+      "materia": "TALLER DE BASE DE DATOS",
       "salon": "Lab 201"
     }
   ]

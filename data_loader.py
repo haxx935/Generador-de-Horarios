@@ -4,6 +4,12 @@ from prolog_manager import atom
 from config import Config
 from models import Profesor, Disponibilidad, Salon, Grupo, Requerimiento
 
+# PROGRAMACIÓN LÓGICA (en este archivo):
+# - HECHOS (facts): cada assertz(...) inserta una cláusula atómica en la base de
+#   conocimiento Prolog (p. ej. profesor(...), disponible(...), salon(...),
+#   requiere(...), grupo(...), grupo_materia(...)). Python solo traduce datos JSON
+#   a esos hechos; las reglas y el razonamiento viven en prolog_manager.py.
+
 logger = logging.getLogger(__name__)
 
 

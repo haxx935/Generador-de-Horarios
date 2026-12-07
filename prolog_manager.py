@@ -397,6 +397,9 @@ class PrologManager:
         )
 
         # 10. Predicado principal: generar_horario(Horario).
+        # Concepto: REGLA + CUT (!)
+        # Descripción: define el objetivo raíz de la CONSULTA desde Python. El cut evita
+        # explorar ramas alternativas inútiles cuando ya se tomó una decisión.
         self.prolog.assertz(
             r"generar_horario(Horario) :- "
             r"bloques_requeridos(Bloques), "

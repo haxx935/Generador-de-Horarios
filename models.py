@@ -2,6 +2,11 @@ from typing import List
 
 from prolog_manager import atom
 
+# PROGRAMACIÓN LÓGICA:
+# - to_prolog_fact / to_prolog_materia_util producen strings de HECHOS (facts)
+#   Prolog (profesor/2, disponible/3, salon/3, requiere/2, materia_util/2).
+#   Son cláusulas atómicas que Python inserta en la KB con assertz; no definen reglas.
+
 
 class Profesor:
     def __init__(self, nombre: str, materia: str):
